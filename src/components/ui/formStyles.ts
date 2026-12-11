@@ -5,3 +5,8 @@ export const inputClass =
 /** Compact select for toolbars and property panels. */
 export const compactSelectClass =
   'h-9 rounded-lg border border-slate-200 bg-white pl-3 pr-8 text-sm text-slate-700 focus:border-blue-400 focus:outline-none focus:ring-3 focus:ring-blue-100'
+
+/** Props that wire a control to its FormField error message. */
+export function errorProps(id: string, error?: string) {
+  return { 'aria-invalid': !!error, 'aria-describedby': error ? `${id}-error` : undefined }
+}

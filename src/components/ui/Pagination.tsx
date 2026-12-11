@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { PAGE_SIZES } from '../../lib/tickets'
-import { compactSelectClass } from '../ui/formStyles'
+import { PAGE_SIZES } from '../../lib/collection'
+import { compactSelectClass } from './formStyles'
 
 interface PaginationProps {
   page: number

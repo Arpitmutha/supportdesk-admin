@@ -22,22 +22,22 @@ import type {
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 
-const customerRows: [name: string, company: string, domain: string, plan: CustomerPlan, joinedDaysAgo: number][] = [
-  ['Ananya Rao', 'Lumen Logistics', 'lumenlogistics', 'Enterprise', 420],
-  ['Marcus Bell', 'Northgate Analytics', 'northgate', 'Growth', 310],
-  ['Priya Nair', 'Kestrel Health', 'kestrelhealth', 'Enterprise', 540],
-  ['Daniel Okafor', 'Brightwell Retail', 'brightwell', 'Growth', 205],
-  ['Sofia Martins', 'Cobalt Studio', 'cobaltstudio', 'Starter', 96],
-  ['Rohan Mehta', 'Tidewater Finance', 'tidewater', 'Enterprise', 610],
-  ['Emily Chen', 'Orchard Learning', 'orchardlearning', 'Growth', 280],
-  ['Arjun Kulkarni', 'Vantage Foods', 'vantagefoods', 'Starter', 64],
-  ['Hannah Weiss', 'Peakline Travel', 'peakline', 'Growth', 350],
-  ['Kabir Singh', 'Ironleaf Manufacturing', 'ironleaf', 'Enterprise', 720],
-  ['Laura Gómez', 'Seabright Media', 'seabright', 'Starter', 130],
-  ['Vikram Desai', 'Quill & Co.', 'quillco', 'Growth', 175],
-  ['Olivia Turner', 'Harbor Dental Group', 'harbordental', 'Starter', 48],
-  ['Meera Iyer', 'Solstice Energy', 'solstice', 'Enterprise', 460],
-  ['Thomas Reid', 'Fieldnote Apps', 'fieldnote', 'Growth', 238],
+const customerRows: [name: string, jobTitle: string, company: string, domain: string, location: string, plan: CustomerPlan, joinedDaysAgo: number][] = [
+  ['Ananya Rao', 'Head of Operations', 'Lumen Logistics', 'lumenlogistics', 'Mumbai, India', 'Enterprise', 420],
+  ['Marcus Bell', 'Data Platform Lead', 'Northgate Analytics', 'northgate', 'Manchester, UK', 'Growth', 310],
+  ['Priya Nair', 'IT Director', 'Kestrel Health', 'kestrelhealth', 'Bengaluru, India', 'Enterprise', 540],
+  ['Daniel Okafor', 'E-commerce Manager', 'Brightwell Retail', 'brightwell', 'Lagos, Nigeria', 'Growth', 205],
+  ['Sofia Martins', 'Founder', 'Cobalt Studio', 'cobaltstudio', 'Lisbon, Portugal', 'Starter', 96],
+  ['Rohan Mehta', 'VP Customer Experience', 'Tidewater Finance', 'tidewater', 'Pune, India', 'Enterprise', 610],
+  ['Emily Chen', 'Product Operations', 'Orchard Learning', 'orchardlearning', 'Toronto, Canada', 'Growth', 280],
+  ['Arjun Kulkarni', 'Owner', 'Vantage Foods', 'vantagefoods', 'Nashik, India', 'Starter', 64],
+  ['Hannah Weiss', 'Support Manager', 'Peakline Travel', 'peakline', 'Munich, Germany', 'Growth', 350],
+  ['Kabir Singh', 'Systems Administrator', 'Ironleaf Manufacturing', 'ironleaf', 'Ludhiana, India', 'Enterprise', 720],
+  ['Laura Gómez', 'Marketing Director', 'Seabright Media', 'seabright', 'Madrid, Spain', 'Starter', 130],
+  ['Vikram Desai', 'Operations Lead', 'Quill & Co.', 'quillco', 'Ahmedabad, India', 'Growth', 175],
+  ['Olivia Turner', 'Practice Manager', 'Harbor Dental Group', 'harbordental', 'Sydney, Australia', 'Starter', 48],
+  ['Meera Iyer', 'CIO', 'Solstice Energy', 'solstice', 'Chennai, India', 'Enterprise', 460],
+  ['Thomas Reid', 'CTO', 'Fieldnote Apps', 'fieldnote', 'Dublin, Ireland', 'Growth', 238],
 ]
 
 const agentRows: [name: string, team: string, availability: Agent['availability'], capacity: number][] = [
@@ -103,11 +103,15 @@ function slugName(name: string): string {
 export function createSeedData(now: number = Date.now()): AppData {
   const iso = (t: number) => new Date(t).toISOString()
 
-  const customers: Customer[] = customerRows.map(([name, company, domain, plan, joined], i) => ({
+  const customers: Customer[] = customerRows.map(([name, jobTitle, company, domain, location, plan, joined], i) => ({
     id: `CUS-${String(i + 1).padStart(3, '0')}`,
     name,
     email: `${slugName(name)}@${domain}.example`,
+    // 555-01xx numbers are reserved for fictional use
+    phone: i % 4 === 3 ? null : `+1 555 01${String(i).padStart(2, '0')}`,
+    jobTitle,
     company,
+    location,
     plan,
     createdAt: iso(now - joined * DAY),
   }))

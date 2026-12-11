@@ -2,14 +2,14 @@ import { Headset, Search, Ticket, Users } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAppStore } from '../../store/useAppStore'
-import { StatusBadge } from '../ui/Badge'
+import { AvailabilityBadge, PlanBadge, StatusBadge } from '../ui/Badge'
 
 const MAX_PER_GROUP = 5
+const resultRowClass = 'flex items-center gap-3 px-4 py-2 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none'
 
 /**
  * Searches tickets, customers and agents in the local data store.
- * Ticket results open the ticket; customer and agent results are previews until
- * those modules are built.
+ * Every result opens its record; Enter searches the ticket list.
  */
 export function GlobalSearch() {
   const { data } = useAppStore()
@@ -50,8 +50,8 @@ export function GlobalSearch() {
     const has = (...fields: string[]) => fields.some((f) => f.toLowerCase().includes(q))
     const customerName = new Map(data.customers.map((c) => [c.id, c.name]))
     const tickets = data.tickets.filter((t) => has(t.id, t.subject, customerName.get(t.customerId) ?? '', t.category))
-    const customers = data.customers.filter((c) => has(c.name, c.company, c.email))
-    const agents = data.agents.filter((a) => has(a.name, a.team, a.email))
+    const customers = data.customers.filter((c) => has(c.id, c.name, c.company, c.email))
+    const agents = data.agents.filter((a) => has(a.id, a.name, a.team, a.email))
     return { tickets, customers, agents, customerName, total: tickets.length + customers.length + agents.length }
   }, [query, data])
 
@@ -96,7 +96,7 @@ export function GlobalSearch() {
                 <ResultGroup title="Tickets" icon={Ticket} count={results.tickets.length}>
                   {results.tickets.slice(0, MAX_PER_GROUP).map((t) => (
                     <li key={t.id}>
-                      <Link to={`/tickets/${t.id}`} onClick={close} className="flex items-center gap-3 px-4 py-2 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none">
+                      <Link to={`/tickets/${t.id}`} onClick={close} className={resultRowClass}>
                         <span className="w-[70px] shrink-0 font-mono text-xs text-slate-500">{t.id}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm text-slate-800">{t.subject}</span>
@@ -120,27 +120,41 @@ export function GlobalSearch() {
               {results.customers.length > 0 && (
                 <ResultGroup title="Customers" icon={Users} count={results.customers.length}>
                   {results.customers.slice(0, MAX_PER_GROUP).map((c) => (
-                    <li key={c.id} className="px-4 py-2">
-                      <span className="block text-sm text-slate-800">{c.name}</span>
-                      <span className="block text-xs text-slate-500">{c.company} · {c.plan}</span>
+                    <li key={c.id}>
+                      <Link to={`/customers/${c.id}`} onClick={close} className={resultRowClass}>
+                        <span className="w-[70px] shrink-0 font-mono text-xs text-slate-500">{c.id}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm text-slate-800">{c.name}</span>
+                          <span className="block truncate text-xs text-slate-500">{c.company} · {c.email}</span>
+                        </span>
+                        <PlanBadge plan={c.plan} />
+                      </Link>
                     </li>
                   ))}
+                  {results.customers.length > MAX_PER_GROUP && (
+                    <li>
+                      <Link to={`/customers?q=${encodeURIComponent(query.trim())}`} onClick={close} className="block px-4 py-2 text-xs font-medium text-blue-600 hover:bg-slate-50">
+                        View all {results.customers.length} matching customers →
+                      </Link>
+                    </li>
+                  )}
                 </ResultGroup>
               )}
               {results.agents.length > 0 && (
                 <ResultGroup title="Support agents" icon={Headset} count={results.agents.length}>
                   {results.agents.slice(0, MAX_PER_GROUP).map((a) => (
-                    <li key={a.id} className="px-4 py-2">
-                      <span className="block text-sm text-slate-800">{a.name}</span>
-                      <span className="block text-xs text-slate-500">{a.team}</span>
+                    <li key={a.id}>
+                      <Link to={`/agents/${a.id}`} onClick={close} className={resultRowClass}>
+                        <span className="w-[70px] shrink-0 font-mono text-xs text-slate-500">{a.id}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm text-slate-800">{a.name}</span>
+                          <span className="block truncate text-xs text-slate-500">{a.team}</span>
+                        </span>
+                        <AvailabilityBadge availability={a.availability} />
+                      </Link>
                     </li>
                   ))}
                 </ResultGroup>
-              )}
-              {(results.customers.length > 0 || results.agents.length > 0) && (
-                <p className="border-t border-slate-100 bg-slate-50 px-4 py-2 text-[11px] text-slate-500">
-                  Customer and agent results are previews — their records open once those modules are built.
-                </p>
               )}
             </>
           )}

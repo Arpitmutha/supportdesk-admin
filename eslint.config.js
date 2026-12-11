@@ -19,4 +19,12 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // End-to-end scripts run in Node and drive the browser over the DevTools protocol.
+    files: ['tests/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      globals: { ...globals.node, WebSocket: 'readonly' },
+    },
+  },
 ])

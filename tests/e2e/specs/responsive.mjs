@@ -1,0 +1,67 @@
+// Desktop and mobile layout checks plus screenshots (saved to the artifacts directory).
+import { DESKTOP, MOBILE } from '../lib/session.mjs'
+
+const PAGES = [
+  ['overview', '/'],
+  ['tickets', '/tickets'],
+  ['ticket-detail', '/tickets/TKT-1001'],
+  ['customers', '/customers'],
+  ['customer-detail', '/customers/CUS-001'],
+  ['agents', '/agents'],
+  ['agent-detail', '/agents/AGT-01'],
+]
+
+export default async function responsive(t) {
+  const { check, step, evaluate, waitFor, go } = t
+  const overflow = `document.documentElement.scrollWidth - window.innerWidth`
+
+  await t.resetData()
+
+  try {
+    await step('Desktop', async () => {
+      await t.viewport(DESKTOP)
+      for (const [name, path] of PAGES) {
+        await go(path)
+        check(`Desktop ${name}: no horizontal overflow`, (await evaluate(overflow)) <= 0)
+        await t.screenshot(`desktop-${name}`)
+      }
+      await go('/agents/AGT-01')
+      const scroll = await evaluate(`(() => { const el = __t.section('Assigned tickets').querySelector('.overflow-x-auto'); return el.scrollWidth - el.clientWidth })()`)
+      check('Desktop agent profile: assigned tickets table fits without scrolling', scroll <= 0, `${scroll}px`)
+      await go('/customers')
+      check('Desktop customers: table visible, cards hidden', await evaluate(`__t.visible(document.querySelector('main table')) && !__t.visible(document.querySelector('main ul.md\\\\:hidden'))`))
+    })
+
+    await step('Mobile', async () => {
+      await t.viewport(MOBILE, true)
+      for (const [name, path] of PAGES) {
+        await go(path)
+        const extra = await evaluate(overflow)
+        check(`Mobile ${name}: no horizontal page overflow`, extra <= 0, `${extra}px`)
+        await t.screenshot(`mobile-${name}`)
+      }
+
+      await go('/customers')
+      check('Mobile customers: cards replace the table', await evaluate(`!__t.visible(document.querySelector('main table')) && document.querySelectorAll('main ul.md\\\\:hidden > li').length === 10`))
+      await go('/agents')
+      check('Mobile agents: cards with workload meters', await evaluate(`document.querySelectorAll('main ul.md\\\\:hidden [role=meter]').length === 6`))
+      await go('/agents/AGT-01')
+      const order = await evaluate(`(() => {
+        const settings = [...document.querySelectorAll('main section')].find(s => s.innerText.includes('Availability & capacity'))
+        const assigned = __t.section('Assigned tickets')
+        return settings && assigned ? settings.getBoundingClientRect().top < assigned.getBoundingClientRect().top : false
+      })()`)
+      check('Mobile agent profile: availability & capacity shown before ticket tables', order)
+
+      await go('/customers')
+      await evaluate(`__t.click('Add customer', 'main button')`)
+      await waitFor(`!!document.querySelector('#customer-form')`, 'form')
+      const dialog = await evaluate(`(() => { const r = document.querySelector('[role=dialog]').getBoundingClientRect(); return { left: r.left, right: r.right, width: window.innerWidth } })()`)
+      check('Mobile: customer form dialog fits the screen', dialog.left >= 0 && dialog.right <= dialog.width, JSON.stringify(dialog))
+      await t.screenshot('mobile-customer-form')
+      await evaluate(`__t.click('Cancel', '[role=dialog] button')`)
+    })
+  } finally {
+    await t.viewport(DESKTOP)
+  }
+}

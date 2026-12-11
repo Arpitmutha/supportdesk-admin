@@ -115,6 +115,8 @@ export interface AgentWorkload {
   utilization: number
   avgResolutionHours: number | null
   csat: number | null
+  /** Number of satisfaction ratings behind `csat` */
+  ratings: number
 }
 
 export function agentWorkload(tickets: Ticket[], agents: Agent[]): AgentWorkload[] {
@@ -123,6 +125,7 @@ export function agentWorkload(tickets: Ticket[], agents: Agent[]): AgentWorkload
       const mine = tickets.filter((t) => t.assigneeId === agent.id)
       const counts = countByStatus(mine)
       const active = counts.open + counts.in_progress
+      const satisfaction = csatScore(mine)
       return {
         agent,
         active,
@@ -131,7 +134,8 @@ export function agentWorkload(tickets: Ticket[], agents: Agent[]): AgentWorkload
         resolved: counts.resolved + counts.closed,
         utilization: agent.capacity ? (active / agent.capacity) * 100 : 0,
         avgResolutionHours: averageResolutionHours(mine),
-        csat: csatScore(mine).score,
+        csat: satisfaction.score,
+        ratings: satisfaction.responses,
       }
     })
     .sort((a, b) => b.active - a.active || b.resolved - a.resolved)
@@ -140,3 +144,34 @@ export function agentWorkload(tickets: Ticket[], agents: Agent[]): AgentWorkload
 export function unassignedActive(tickets: Ticket[]): number {
   return tickets.filter((t) => isActive(t) && !t.assigneeId).length
 }
+
+export interface CustomerSummary {
+  total: number
+  active: number
+  resolved: number
+  csat: number | null
+  ratings: number
+  /** Most recent ticket update, or null when the customer has no tickets */
+  lastActivityAt: string | null
+}
+
+/** Support figures per customer id, computed in one pass over the tickets. */
+export function customerSummaries(tickets: Ticket[]): Map<string, CustomerSummary> {
+  const grouped = new Map<string, Ticket[]>()
+  for (const t of tickets) grouped.set(t.customerId, [...(grouped.get(t.customerId) ?? []), t])
+  const result = new Map<string, CustomerSummary>()
+  for (const [id, mine] of grouped) {
+    const satisfaction = csatScore(mine)
+    result.set(id, {
+      total: mine.length,
+      active: mine.filter(isActive).length,
+      resolved: mine.filter(isDone).length,
+      csat: satisfaction.score,
+      ratings: satisfaction.responses,
+      lastActivityAt: mine.reduce<string | null>((latest, t) => (!latest || t.updatedAt > latest ? t.updatedAt : latest), null),
+    })
+  }
+  return result
+}
+
+export const EMPTY_CUSTOMER_SUMMARY: CustomerSummary = { total: 0, active: 0, resolved: 0, csat: null, ratings: 0, lastActivityAt: null }

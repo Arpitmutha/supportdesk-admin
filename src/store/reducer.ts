@@ -1,11 +1,18 @@
 import { PRIORITY_META, STATUS_META } from '../lib/constants'
-import type { Activity, AppData, Ticket, TicketChanges, TicketFormInput, TicketMessage } from '../types'
+import type { Activity, Agent, AgentInput, AppData, Customer, CustomerInput, Ticket, TicketChanges, TicketFormInput, TicketMessage } from '../types'
 
 export type AppAction =
   | { type: 'ticket/create'; id: string; input: TicketFormInput; actor: string; now: string }
   | { type: 'ticket/update'; id: string; changes: TicketChanges; actor: string; now: string }
   | { type: 'ticket/delete'; id: string; actor: string; now: string }
   | { type: 'message/add'; ticketId: string; kind: 'reply' | 'note'; body: string; actor: string; now: string }
+  | { type: 'tickets/assign'; ids: string[]; assigneeId: string | null; actor: string; now: string }
+  | { type: 'customer/create'; id: string; input: CustomerInput; now: string }
+  | { type: 'customer/update'; id: string; input: CustomerInput }
+  | { type: 'customer/delete'; id: string }
+  | { type: 'agent/create'; id: string; input: AgentInput }
+  | { type: 'agent/update'; id: string; changes: Partial<AgentInput> }
+  | { type: 'agent/delete'; id: string }
   | { type: 'data/replace'; data: AppData }
 
 type NewActivity = Omit<Activity, 'id' | 'actor' | 'createdAt' | 'ticketId'>
@@ -17,6 +24,18 @@ function maxNumericId(items: { id: string }[], floor = 0): number {
 export function nextTicketId(tickets: Ticket[]): string {
   return `TKT-${maxNumericId(tickets, 1000) + 1}`
 }
+
+export function nextCustomerId(customers: Customer[]): string {
+  return `CUS-${String(maxNumericId(customers) + 1).padStart(3, '0')}`
+}
+
+export function nextAgentId(agents: Agent[]): string {
+  return `AGT-${String(maxNumericId(agents) + 1).padStart(2, '0')}`
+}
+
+/** Tickets that still point at a customer or agent — these block deletion. */
+export const ticketsForCustomer = (state: AppData, id: string) => state.tickets.filter((t) => t.customerId === id)
+export const ticketsForAgent = (state: AppData, id: string) => state.tickets.filter((t) => t.assigneeId === id)
 
 /** Prepends activities for one ticket, newest first, with sequential ids. */
 function withActivities(state: AppData, ticketId: string, actor: string, now: string, entries: NewActivity[]): Activity[] {
@@ -156,6 +175,44 @@ export function appReducer(state: AppData, action: AppAction): AppData {
         activities: withActivities(state, ticket.id, action.actor, action.now, [entry]),
       }
     }
+
+    case 'tickets/assign': {
+      // One action for many tickets, so a bulk reassignment is saved atomically.
+      let next = state
+      for (const id of action.ids) {
+        const ticket = next.tickets.find((t) => t.id === id)
+        if (!ticket) continue
+        const { next: updated, entries } = applyChanges(next, ticket, { assigneeId: action.assigneeId }, action.now)
+        if (!entries.length) continue
+        next = {
+          ...next,
+          tickets: next.tickets.map((t) => (t.id === id ? updated : t)),
+          activities: withActivities(next, id, action.actor, action.now, entries),
+        }
+      }
+      return next
+    }
+
+    case 'customer/create':
+      return { ...state, customers: [...state.customers, { id: action.id, ...action.input, createdAt: action.now }] }
+
+    case 'customer/update':
+      return { ...state, customers: state.customers.map((c) => (c.id === action.id ? { ...c, ...action.input } : c)) }
+
+    case 'customer/delete':
+      // Guarded here as well as in the UI: support history must not be orphaned.
+      if (ticketsForCustomer(state, action.id).length) return state
+      return { ...state, customers: state.customers.filter((c) => c.id !== action.id) }
+
+    case 'agent/create':
+      return { ...state, agents: [...state.agents, { id: action.id, ...action.input }] }
+
+    case 'agent/update':
+      return { ...state, agents: state.agents.map((a) => (a.id === action.id ? { ...a, ...action.changes } : a)) }
+
+    case 'agent/delete':
+      if (ticketsForAgent(state, action.id).length) return state
+      return { ...state, agents: state.agents.filter((a) => a.id !== action.id) }
 
     case 'data/replace':
       return action.data

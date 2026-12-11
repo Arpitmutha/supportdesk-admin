@@ -1,0 +1,64 @@
+# End-to-end tests
+
+Browser tests for the SupportDesk demo. They build the app, serve `dist/` with
+`vite preview`, open a headless Chromium-based browser (Chrome, Edge or Chromium)
+and drive it through the DevTools protocol. They use only Node built-ins
+(`fetch`, `WebSocket`, `child_process`), so there is nothing extra to install.
+
+## Requirements
+
+- Node.js 22 or newer, which has a global `WebSocket`
+- Dependencies installed with `npm install`
+- Google Chrome, Microsoft Edge or Chromium. The runner looks in the usual install
+  locations. To use a different browser, set `BROWSER_PATH`:
+
+  ```sh
+  BROWSER_PATH="/path/to/chrome" npm run test:e2e       # macOS / Linux
+  $env:BROWSER_PATH="C:\path\to\chrome.exe"; npm run test:e2e   # PowerShell
+  ```
+
+## Running
+
+```sh
+npm run test:e2e                         # build, then run every spec
+npm run test:e2e -- customers agents     # run only some specs
+npm run test:e2e -- --no-build           # reuse the existing dist/
+npm run test:e2e -- --artifacts e2e-out  # save screenshots to ./e2e-out
+```
+
+Each check prints one `PASS` or `FAIL` line, and a summary follows at the end.
+The process exits with code 1 if any check fails. The runner picks free ports
+and creates a temporary browser profile, which it deletes afterwards.
+Screenshots stay in the temporary folder printed at the end, or in the folder
+given to `--artifacts`. Keep that folder out of version control.
+
+Every spec starts by clearing `localStorage`, so it runs against freshly seeded
+demo data. The specs only touch the temporary browser profile, never your
+normal browser data.
+
+## Specs
+
+| Spec          | Covers                                                                                                                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tickets`     | Phase 1–2 regression: dashboard links, ticket search, filters, sorting, pagination, CSV export, create/edit validation, assign, status, replies, notes, resolve/reopen, delete, persistence, reset |
+| `customers`   | Directory metrics, search (name, email, ID, company), filters, sorting, CSV export, create/edit validation, duplicate emails, profile, tickets from a profile, deletion rules                     |
+| `agents`      | Directory metrics and filters, create/edit validation, availability and capacity updates, assigning and reassigning tickets, reassign-then-delete flow, deletion rules                                   |
+| `integration` | Global search to customers and agents, profile links from tickets and the dashboard, new records in ticket forms, dashboard updates, persistence after refresh                                       |
+| `responsive`  | No horizontal overflow at 1440×900 and 375×812 (device emulation), mobile card layouts, dialog fit, plus desktop and mobile screenshots                                                               |
+
+## Layout
+
+```
+tests/e2e/
+  run.mjs            runner: build, preview server, browser, spec loop, cleanup
+  lib/processes.mjs  browser discovery, free ports, start/stop process trees
+  lib/session.mjs    DevTools client and page helpers (go, evaluate, waitFor, check…)
+  lib/download.mjs   CSV download helper
+  specs/*.mjs        one default-exported async function per spec
+```
+
+To add a spec, create `specs/<name>.mjs` that exports `async function (t)`, then
+add its name to `SPECS` in `run.mjs`. Code passed to `t.evaluate()` runs inside
+the page. There, `__t` provides helpers such as `__t.set(selector, value)`, which
+sets a value the way React expects, `__t.click(text, selector)`, `__t.metric(label)`
+and `__t.data()`, which returns the stored app data.

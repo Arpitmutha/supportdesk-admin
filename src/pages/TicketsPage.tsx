@@ -1,15 +1,16 @@
 import { Inbox, Plus, SearchX } from 'lucide-react'
 import { useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useUrlQuery } from '../hooks/useUrlQuery'
 import { useLayout } from '../components/layout/layoutContext'
 import { PageHeader } from '../components/layout/PageHeader'
-import { Pagination } from '../components/tickets/Pagination'
+import { Pagination } from '../components/ui/Pagination'
 import { StatusTabs } from '../components/tickets/StatusTabs'
 import { TicketFilters } from '../components/tickets/TicketFilters'
 import { TicketList } from '../components/tickets/TicketList'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
+import { toggleSort } from '../lib/collection'
 import { downloadCsv } from '../lib/csv'
 import { countByStatus } from '../lib/metrics'
 import {
@@ -23,7 +24,6 @@ import {
   sortTickets,
   ticketsToCsv,
   type SortKey,
-  type TicketQuery,
 } from '../lib/tickets'
 import { useAppStore } from '../store/useAppStore'
 import { useLookups } from '../store/useLookups'
@@ -32,14 +32,7 @@ export function TicketsPage() {
   const { data } = useAppStore()
   const lookups = useLookups()
   const { openCreateTicket, notify } = useLayout()
-  const [params, setParams] = useSearchParams()
-  const query = useMemo(() => parseQuery(params), [params])
-
-  /** Any filter change returns to page 1; replace keeps typing out of browser history. */
-  const setQuery = (patch: Partial<TicketQuery>) => {
-    const resetsPage = Object.keys(patch).some((k) => k !== 'page')
-    setParams(serializeQuery({ ...query, ...patch, ...(resetsPage ? { page: 1 } : {}) }), { replace: true })
-  }
+  const { query, setQuery, replaceQuery } = useUrlQuery(parseQuery, serializeQuery)
 
   const withoutStatus = useMemo(() => filterTickets(data.tickets, query, lookups, false), [data.tickets, query, lookups])
   const statusCounts = useMemo(() => countByStatus(withoutStatus), [withoutStatus])
@@ -49,10 +42,7 @@ export function TicketsPage() {
   )
   const page = paginate(filtered, query.page, query.size)
 
-  const handleSort = (key: SortKey) => {
-    const defaultDir = SORT_OPTIONS.find((o) => o.key === key)?.defaultDir ?? 'desc'
-    setQuery({ sort: key, dir: query.sort === key ? (query.dir === 'asc' ? 'desc' : 'asc') : defaultDir })
-  }
+  const handleSort = (key: SortKey) => setQuery(toggleSort(query, key, SORT_OPTIONS))
 
   const handleExport = () => {
     const stamp = new Date().toISOString().slice(0, 10)
@@ -60,7 +50,7 @@ export function TicketsPage() {
     notify(`Exported ${filtered.length} ${filtered.length === 1 ? 'ticket' : 'tickets'} to CSV.`)
   }
 
-  const clearFilters = () => setParams(serializeQuery({ ...DEFAULT_QUERY, sort: query.sort, dir: query.dir, size: query.size }), { replace: true })
+  const clearFilters = () => replaceQuery({ ...DEFAULT_QUERY, sort: query.sort, dir: query.dir, size: query.size })
   const filtersActive = hasActiveFilters(query)
 
   return (

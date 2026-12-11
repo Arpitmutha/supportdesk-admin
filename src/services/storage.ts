@@ -14,8 +14,11 @@ function normalize(value: unknown): AppData | null {
   if (!value || typeof value !== 'object') return null
   const v = value as Record<string, unknown>
   if (!REQUIRED.every((k) => Array.isArray(v[k]))) return null
+  const data = v as unknown as AppData
   return {
-    ...(v as unknown as AppData),
+    ...data,
+    // Phase 3 added optional customer profile fields.
+    customers: data.customers.map((c) => ({ ...c, phone: c.phone ?? null, jobTitle: c.jobTitle ?? null, location: c.location ?? null })),
     // Phase 2 added conversation messages; Phase 1 data simply starts with none.
     messages: Array.isArray(v.messages) ? (v.messages as AppData['messages']) : [],
   }

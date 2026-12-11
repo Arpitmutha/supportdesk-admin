@@ -45,6 +45,11 @@ export function TicketPropertiesCard({ ticket, agents, onChange }: { ticket: Tic
               <option key={a.id} value={a.id}>{a.name} · {a.team}</option>
             ))}
           </select>
+          {ticket.assigneeId && agents.some((a) => a.id === ticket.assigneeId) && (
+            <Link to={`/agents/${ticket.assigneeId}`} className="mt-1 inline-block text-xs font-medium text-blue-600 hover:text-blue-700">
+              View agent profile
+            </Link>
+          )}
         </div>
       </div>
     </Card>
@@ -64,7 +69,7 @@ export function CustomerCard({ customer, otherTickets }: { customer?: Customer; 
       <div className="flex items-center gap-3">
         <Avatar name={customer.name} size="md" />
         <div className="min-w-0">
-          <p className="truncate font-medium text-slate-900">{customer.name}</p>
+          <Link to={`/customers/${customer.id}`} className="block truncate font-medium text-slate-900 hover:text-blue-700">{customer.name}</Link>
           <p className="truncate text-xs text-slate-500">{customer.company}</p>
         </div>
       </div>
@@ -74,6 +79,9 @@ export function CustomerCard({ customer, otherTickets }: { customer?: Customer; 
         <Row label="Customer since">{formatDate(customer.createdAt)}</Row>
         <Row label="Other tickets">{otherTickets.length}</Row>
       </dl>
+      <Link to={`/customers/${customer.id}`} className="mt-1 inline-block text-xs font-medium text-blue-600 hover:text-blue-700">
+        View customer profile
+      </Link>
       {otherTickets.length > 0 && (
         <ul className="mt-2 space-y-1">
           {otherTickets.slice(0, 4).map((t) => (

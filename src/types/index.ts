@@ -28,10 +28,17 @@ export interface Customer {
   id: string
   name: string
   email: string
+  phone: string | null
+  jobTitle: string | null
   company: string
+  location: string | null
   plan: CustomerPlan
+  /** Registration date (ISO) */
   createdAt: string
 }
+
+/** Editable customer fields */
+export type CustomerInput = Omit<Customer, 'id' | 'createdAt'>
 
 export type AgentAvailability = 'online' | 'away' | 'offline'
 
@@ -39,11 +46,15 @@ export interface Agent {
   id: string
   name: string
   email: string
+  /** Department (stored as `team` for compatibility with earlier saved data) */
   team: string
   availability: AgentAvailability
   /** Maximum number of active tickets the agent should carry */
   capacity: number
 }
+
+/** Editable agent fields */
+export type AgentInput = Omit<Agent, 'id'>
 
 /**
  * reply    — support reply to the customer (local demo record, never sent)

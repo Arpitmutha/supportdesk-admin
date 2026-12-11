@@ -1,9 +1,10 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent } from 'react'
 import { CATEGORIES, CHANNELS, PRIORITIES, PRIORITY_META } from '../../lib/constants'
 import { useAppStore } from '../../store/useAppStore'
 import type { Ticket, TicketCategory, TicketChannel, TicketFormInput, TicketPriority } from '../../types'
 import { Button } from '../ui/Button'
-import { inputClass } from '../ui/formStyles'
+import { FormField as Field } from '../ui/FormField'
+import { errorProps, inputClass } from '../ui/formStyles'
 import { Modal } from '../ui/Modal'
 
 interface TicketFormModalProps {
@@ -12,6 +13,8 @@ interface TicketFormModalProps {
   /** Edit this ticket; omit to create a new one */
   ticket?: Ticket
   onSaved?: (ticket: Ticket, mode: 'created' | 'updated' | 'unchanged') => void
+  /** Pre-filled values for a new ticket (e.g. the customer when creating from a profile) */
+  defaults?: Partial<TicketFormInput>
 }
 
 const EMPTY: TicketFormInput = {
@@ -34,18 +37,6 @@ function validate(form: TicketFormInput): Errors {
   return errors
 }
 
-function Field({ label, error, htmlFor, children, optional }: { label: string; error?: string; htmlFor: string; children: ReactNode; optional?: boolean }) {
-  return (
-    <div>
-      <label htmlFor={htmlFor} className="text-sm font-medium text-slate-700">
-        {label} {optional && <span className="font-normal text-slate-400">(optional)</span>}
-      </label>
-      {children}
-      {error && <p id={`${htmlFor}-error`} className="mt-1 text-xs text-red-600">{error}</p>}
-    </div>
-  )
-}
-
 /** The dialog body mounts only while open, so each opening starts from fresh values. */
 export function TicketFormModal(props: TicketFormModalProps) {
   return props.open ? <TicketFormDialog {...props} /> : null
@@ -56,9 +47,9 @@ function toFormInput(ticket: Ticket): TicketFormInput {
   return { subject, description, customerId, assigneeId, priority, category, channel }
 }
 
-function TicketFormDialog({ onClose, ticket, onSaved }: TicketFormModalProps) {
+function TicketFormDialog({ onClose, ticket, onSaved, defaults }: TicketFormModalProps) {
   const { data, createTicket, updateTicket } = useAppStore()
-  const [form, setForm] = useState<TicketFormInput>(() => (ticket ? toFormInput(ticket) : EMPTY))
+  const [form, setForm] = useState<TicketFormInput>(() => (ticket ? toFormInput(ticket) : { ...EMPTY, ...defaults }))
   const [errors, setErrors] = useState<Errors>({})
   const [submitted, setSubmitted] = useState(false)
 
@@ -116,8 +107,7 @@ function TicketFormDialog({ onClose, ticket, onSaved }: TicketFormModalProps) {
             maxLength={120}
             onChange={(e) => update('subject', e.target.value)}
             placeholder="e.g. Unable to download invoice PDF"
-            aria-invalid={!!errors.subject}
-            aria-describedby={errors.subject ? 'ticket-subject-error' : undefined}
+            {...errorProps('ticket-subject', errors.subject)}
           />
         </Field>
 
@@ -128,8 +118,7 @@ function TicketFormDialog({ onClose, ticket, onSaved }: TicketFormModalProps) {
               className={inputClass}
               value={form.customerId}
               onChange={(e) => update('customerId', e.target.value)}
-              aria-invalid={!!errors.customerId}
-              aria-describedby={errors.customerId ? 'ticket-customer-error' : undefined}
+              {...errorProps('ticket-customer', errors.customerId)}
             >
               <option value="">Select customer…</option>
               {customers.map((c) => (
@@ -188,8 +177,7 @@ function TicketFormDialog({ onClose, ticket, onSaved }: TicketFormModalProps) {
             maxLength={2000}
             onChange={(e) => update('description', e.target.value)}
             placeholder="What is the customer experiencing? Include steps, error messages or account details."
-            aria-invalid={!!errors.description}
-            aria-describedby={errors.description ? 'ticket-description-error' : undefined}
+            {...errorProps('ticket-description', errors.description)}
           />
         </Field>
       </form>

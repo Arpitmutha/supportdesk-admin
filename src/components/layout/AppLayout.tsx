@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { preferences } from '../../services/storage'
+import { useAppStore } from '../../store/useAppStore'
 import { TicketFormModal } from '../tickets/TicketFormModal'
 import { Toast, type ToastMessage } from '../ui/Toast'
 import type { LayoutContext } from './layoutContext'
@@ -14,15 +15,19 @@ export function AppLayout() {
   const [createOpen, setCreateOpen] = useState(false)
   const [toast, setToast] = useState<ToastMessage | null>(null)
   const { pathname } = useLocation()
+  const { data } = useAppStore()
 
   useEffect(() => preferences.set('sidebarCollapsed', collapsed), [collapsed])
 
   useEffect(() => {
     const item = findNavItem(pathname)
-    const ticketId = pathname.match(/^\/tickets\/([^/]+)/)?.[1]
-    const label = ticketId ? decodeURIComponent(ticketId) : item ? item.label : 'Not found'
+    const [, section, rawId] = pathname.match(/^\/(tickets|customers|agents)\/([^/]+)/) ?? []
+    const id = rawId ? decodeURIComponent(rawId) : ''
+    const record =
+      section === 'customers' ? data.customers.find((c) => c.id === id)?.name : section === 'agents' ? data.agents.find((a) => a.id === id)?.name : undefined
+    const label = id ? (record ?? id) : item ? item.label : 'Not found'
     document.title = `${label} · SupportDesk (Demo)`
-  }, [pathname])
+  }, [pathname, data.customers, data.agents])
 
   const openCreateTicket = useCallback(() => setCreateOpen(true), [])
   const closeCreateTicket = useCallback(() => setCreateOpen(false), [])

@@ -69,9 +69,9 @@ export function RecentTicketsTable({ tickets, limit = 8 }: { tickets: Ticket[]; 
                     <td className="px-3 py-3"><StatusBadge status={t.status} /></td>
                     <td className="px-3 py-3">
                       {agent ? (
-                        <span className="flex items-center gap-2 whitespace-nowrap text-slate-700">
+                        <Link to={`/agents/${agent.id}`} className="flex items-center gap-2 whitespace-nowrap text-slate-700 hover:text-blue-700">
                           <Avatar name={agent.name} size="xs" /> {agent.name}
-                        </span>
+                        </Link>
                       ) : (
                         <span className="text-xs italic text-slate-400">Unassigned</span>
                       )}

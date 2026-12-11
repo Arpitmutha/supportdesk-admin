@@ -1,4 +1,3 @@
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { formatDateTime, formatRelative } from '../../lib/format'
 import type { SortDir, SortKey } from '../../lib/tickets'
@@ -6,6 +5,7 @@ import { useLookups } from '../../store/useLookups'
 import type { Ticket } from '../../types'
 import { Avatar } from '../ui/Avatar'
 import { PriorityBadge, StatusBadge } from '../ui/Badge'
+import { SortHeader } from '../ui/SortHeader'
 
 interface TicketListProps {
   tickets: Ticket[]
@@ -14,25 +14,15 @@ interface TicketListProps {
   onSort: (key: SortKey) => void
 }
 
-function SortHeader({ label, sortKey, sort, dir, onSort, align = 'left' }: { label: string; sortKey: SortKey; sort: SortKey; dir: SortDir; onSort: (k: SortKey) => void; align?: 'left' | 'right' }) {
-  const active = sort === sortKey
-  const Icon = !active ? ArrowUpDown : dir === 'asc' ? ArrowUp : ArrowDown
-  return (
-    <th scope="col" aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'} className={`px-3 py-2.5 font-medium ${align === 'right' ? 'text-right' : ''}`}>
-      <button onClick={() => onSort(sortKey)} className={`inline-flex items-center gap-1 rounded hover:text-slate-900 ${active ? 'text-slate-900' : ''}`}>
-        {label}
-        <Icon className={`size-3.5 ${active ? 'text-blue-600' : 'text-slate-300'}`} />
-      </button>
-    </th>
-  )
-}
-
 function Assignee({ agentId }: { agentId: string | null }) {
   const { agentById } = useLookups()
   const agent = agentId ? agentById.get(agentId) : undefined
   return agent ? (
     <span className="flex items-center gap-2 whitespace-nowrap text-slate-700">
-      <Avatar name={agent.name} size="xs" /> <span className="truncate">{agent.name}</span>
+      <Avatar name={agent.name} size="xs" />
+      <Link to={`/agents/${agent.id}`} className="truncate hover:text-blue-700 hover:underline">
+        {agent.name}
+      </Link>
     </span>
   ) : (
     <span className="text-xs italic text-slate-400">Unassigned</span>
