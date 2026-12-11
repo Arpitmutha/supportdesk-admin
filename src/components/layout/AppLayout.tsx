@@ -1,0 +1,55 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { preferences } from '../../services/storage'
+import { CreateTicketModal } from '../tickets/CreateTicketModal'
+import { Toast } from '../ui/Toast'
+import type { LayoutContext } from './layoutContext'
+import { findNavItem } from './navigation'
+import { Sidebar } from './Sidebar'
+import { Topbar } from './Topbar'
+
+export function AppLayout() {
+  const [collapsed, setCollapsed] = useState(() => preferences.get('sidebarCollapsed', false))
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+  const { pathname } = useLocation()
+
+  useEffect(() => preferences.set('sidebarCollapsed', collapsed), [collapsed])
+
+  useEffect(() => {
+    const item = findNavItem(pathname)
+    document.title = `${item ? item.label : 'Not found'} · SupportDesk (Demo)`
+  }, [pathname])
+
+  const openCreateTicket = useCallback(() => setCreateOpen(true), [])
+  const closeCreateTicket = useCallback(() => setCreateOpen(false), [])
+  const dismissToast = useCallback(() => setToast(null), [])
+  const outletContext: LayoutContext = { openCreateTicket }
+
+  return (
+    <div className="min-h-screen">
+      <Sidebar
+        collapsed={collapsed}
+        onToggleCollapsed={() => setCollapsed((c) => !c)}
+        mobileOpen={mobileOpen}
+        onCloseMobile={() => setMobileOpen(false)}
+      />
+      <div className={`flex min-h-screen min-w-0 flex-col transition-[padding] duration-200 ${collapsed ? 'lg:pl-[68px]' : 'lg:pl-60'}`}>
+        <Topbar onOpenMobileNav={() => setMobileOpen(true)} onCreateTicket={openCreateTicket} />
+        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <Outlet context={outletContext} />
+        </main>
+        <footer className="border-t border-slate-200 px-4 py-4 text-center text-xs text-slate-400 sm:px-6">
+          SupportDesk · Demo prototype for an internship project. All data is fictional and stored locally in your browser.
+        </footer>
+      </div>
+      <CreateTicketModal
+        open={createOpen}
+        onClose={closeCreateTicket}
+        onCreated={(t) => setToast(`${t.id} created — dashboard figures updated.`)}
+      />
+      <Toast message={toast} onDismiss={dismissToast} />
+    </div>
+  )
+}
