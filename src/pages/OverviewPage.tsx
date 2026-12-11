@@ -1,17 +1,20 @@
 import { CircleCheck, CircleDot, Inbox, Loader, Plus, Smile, Timer } from 'lucide-react'
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { AgentWorkload } from '../components/dashboard/AgentWorkload'
 import { RecentActivity } from '../components/dashboard/RecentActivity'
 import { RecentTicketsTable } from '../components/dashboard/RecentTicketsTable'
 import { StatCard } from '../components/dashboard/StatCard'
-import { StatusDistribution } from '../components/dashboard/StatusDistribution'
-import { TicketVolumeChart } from '../components/dashboard/TicketVolumeChart'
 import { useLayout } from '../components/layout/layoutContext'
 import { PageHeader } from '../components/layout/PageHeader'
 import { Button } from '../components/ui/Button'
+import { ChartSkeleton } from '../components/ui/Skeleton'
 import { formatHours } from '../lib/format'
 import { averageResolutionHours, comparePeriods, countByStatus, csatScore, isDone, unassignedActive } from '../lib/metrics'
 import { useAppStore } from '../store/useAppStore'
+
+// Recharts is only needed for these two cards, so it loads in its own chunk.
+const TicketVolumeChart = lazy(() => import('../components/dashboard/TicketVolumeChart').then((m) => ({ default: m.TicketVolumeChart })))
+const StatusDistribution = lazy(() => import('../components/dashboard/StatusDistribution').then((m) => ({ default: m.StatusDistribution })))
 
 export function OverviewPage() {
   const { data } = useAppStore()
@@ -94,15 +97,19 @@ export function OverviewPage() {
           value={stats.csat.score === null ? '—' : `${Math.round(stats.csat.score)}%`}
           icon={Smile}
           iconClassName="bg-amber-50 text-amber-600"
-          hint={`${stats.csat.responses} ratings · 4–5 stars counted as satisfied`}
+          hint={`${stats.csat.responses} sample ratings · 4–5 stars counted as satisfied`}
         />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
-          <TicketVolumeChart tickets={tickets} />
+          <Suspense fallback={<ChartSkeleton className="h-[26rem]" />}>
+            <TicketVolumeChart tickets={tickets} />
+          </Suspense>
         </div>
-        <StatusDistribution tickets={tickets} />
+        <Suspense fallback={<ChartSkeleton className="h-[26rem]" />}>
+          <StatusDistribution tickets={tickets} />
+        </Suspense>
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">

@@ -32,9 +32,17 @@ export const AVAILABILITY_META: Record<AgentAvailability, { label: string; dot: 
 }
 
 /** Default local admin profile (there is no authentication); editable in Settings. */
-export const ADMIN = { name: 'Demo Admin', email: 'admin@supportdesk.example', role: 'Workspace administrator' }
+export const ADMIN = { name: 'Demo Admin', email: 'admin@supportdesk.demo', role: 'Workspace administrator' }
 
 export const APP_VERSION = '1.0.0'
+
+/**
+ * Shown wherever satisfaction figures appear. Ratings exist only in the seeded
+ * sample data: there is no customer-facing portal, so nothing is ever collected
+ * and the app never invents a rating for a newly resolved ticket.
+ */
+export const CSAT_NOTE =
+  'Ratings are fictional sample records. SupportDesk has no customer portal, so it collects no real feedback and newly resolved tickets stay unrated.'
 export const DEPARTMENT_NAME_MAX = 40
 
 export const PLANS: CustomerPlan[] = ['Starter', 'Growth', 'Enterprise']

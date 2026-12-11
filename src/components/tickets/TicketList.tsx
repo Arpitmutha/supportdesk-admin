@@ -39,8 +39,8 @@ export function TicketList({ tickets, sort, dir, onSort }: TicketListProps) {
 
   return (
     <>
-      <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[860px] table-fixed text-left text-sm">
+      <div className="hidden overflow-x-auto lg:block">
+        <table className="w-full min-w-[1000px] table-fixed text-left text-sm">
           <colgroup>
             <col />
             <col className="w-32" />
@@ -95,7 +95,7 @@ export function TicketList({ tickets, sort, dir, onSort }: TicketListProps) {
         </table>
       </div>
 
-      <ul className="divide-y divide-slate-100 md:hidden">
+      <ul className="divide-y divide-slate-100 lg:hidden">
         {tickets.map((t) => {
           const customer = customerById.get(t.customerId)
           return (

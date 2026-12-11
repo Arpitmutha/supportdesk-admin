@@ -119,7 +119,7 @@ export function AgentsPage() {
             <label className="sr-only" htmlFor="sort-agents">Sort by</label>
             <select
               id="sort-agents"
-              className={`${compactSelectClass} md:hidden`}
+              className={`${compactSelectClass} lg:hidden`}
               value={`${query.sort}:${query.dir}`}
               onChange={(e) => {
                 const [sort, dir] = e.target.value.split(':') as [AgentSortKey, AgentQuery['dir']]
@@ -153,7 +153,7 @@ export function AgentsPage() {
           <EmptyState icon={SearchX} title="No agents match these filters" action={<Button onClick={clearFilters}>Clear filters</Button>} />
         ) : (
           <>
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="w-full min-w-[860px] table-fixed text-left text-sm">
                 <colgroup>
                   <col className="w-[26%]" />
@@ -207,7 +207,7 @@ export function AgentsPage() {
               </table>
             </div>
 
-            <ul className="divide-y divide-slate-100 md:hidden">
+            <ul className="divide-y divide-slate-100 lg:hidden">
               {filtered.map((r) => (
                 <li key={r.agent.id}>
                   <Link to={`/agents/${r.agent.id}`} state={linkState} className="block px-4 py-3.5 active:bg-slate-50">

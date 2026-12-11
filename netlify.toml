@@ -1,0 +1,21 @@
+# Netlify configuration for the SupportDesk demo (static single-page app).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Client-side routing: serve index.html for every path so deep links such as
+# /tickets/TKT-1001 or /login load correctly on refresh. Real files in dist
+# (JS, CSS, favicon) are still served first because this rule is not forced.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Hashed build assets never change, so they can be cached for a long time.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

@@ -4,6 +4,8 @@ import { writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 export const STORAGE_KEY = 'supportdesk:data:v1'
+export const SESSION_KEY = 'supportdesk:session:v1'
+export const DEMO = { email: 'admin@supportdesk.demo', password: 'SupportDesk@123' }
 export const DESKTOP = { width: 1440, height: 900 }
 export const MOBILE = { width: 375, height: 812 }
 
@@ -26,7 +28,7 @@ const HELPERS = `
     data() { return JSON.parse(localStorage.getItem('${STORAGE_KEY}')) },
     text() { return document.querySelector('main').innerText },
     dialog() { return document.querySelector('[role=dialog]')?.innerText ?? '' },
-    toast() { return document.querySelector('[role=status]')?.innerText ?? '' },
+    toast() { return document.querySelector('[role=status]:not([data-loading])')?.innerText ?? '' },
     metric(label) {
       const dt = [...document.querySelectorAll('main dl dt')].find((d) => d.textContent.trim() === label)
       return dt?.nextElementSibling?.textContent.trim()
@@ -116,20 +118,32 @@ export async function connect(debugPort, baseUrl, { downloadDir, artifactsDir })
         check(name, false, e.message)
       }
     },
+    /** Navigates and waits for the page heading. Being bounced to /login unexpectedly is an error. */
     async go(pathname) {
       await send('Page.navigate', { url: baseUrl + pathname })
-      await waitFor(`document.readyState === 'complete' && !!document.querySelector('main h1')`, `load ${pathname}`)
+      await waitFor(`document.readyState === 'complete' && !!document.querySelector('main h1') && (location.pathname === '/login' || document.querySelector('main')?.dataset.route === location.pathname) && !document.querySelector('[data-loading]')`, `load ${pathname}`)
+      await sleep(150)
+      if (!pathname.startsWith('/login') && (await evaluate('location.pathname')) === '/login') throw new Error(`redirected to /login opening ${pathname}`)
+    },
+    /** Opens a page whether or not it is the login screen (no redirect check). */
+    async open(pathname) {
+      await send('Page.navigate', { url: baseUrl + pathname })
+      await waitFor(`document.readyState === 'complete' && !!document.querySelector('main h1') && (location.pathname === '/login' || document.querySelector('main')?.dataset.route === location.pathname) && !document.querySelector('[data-loading]')`, `load ${pathname}`)
       await sleep(150)
     },
+    /** Stores a demo session directly, as the login form would. Specs other than auth use this. */
+    signIn: () => evaluate(`(localStorage.setItem('${SESSION_KEY}', JSON.stringify({ email: '${DEMO.email}', signedInAt: new Date().toISOString() })), true)`),
+    signOut: () => evaluate(`(localStorage.removeItem('${SESSION_KEY}'), true)`),
     async reload() {
       await send('Page.reload')
-      await waitFor(`document.readyState === 'complete' && !!document.querySelector('main h1')`, 'reload')
+      await waitFor(`document.readyState === 'complete' && !!document.querySelector('main h1') && (location.pathname === '/login' || document.querySelector('main')?.dataset.route === location.pathname) && !document.querySelector('[data-loading]')`, 'reload')
       await sleep(150)
     },
-    /** Clears localStorage so the app re-seeds the sample data. */
+    /** Clears localStorage so the app re-seeds the sample data, then restores a demo session. */
     async resetData() {
-      await t.go('/')
+      await t.open('/login')
       await evaluate('(localStorage.clear(), true)')
+      await t.signIn()
       await t.go('/')
     },
     url: () => evaluate('location.pathname + location.search'),

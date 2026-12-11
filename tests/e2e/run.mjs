@@ -5,6 +5,7 @@
 //   npm run test:e2e -- customers agents  run only the named specs
 //   npm run test:e2e -- --no-build        reuse the existing dist/
 //   npm run test:e2e -- --artifacts out   keep screenshots in ./out
+//   npm run screenshots                   regenerate docs/screenshots (opt-in "docs" spec)
 //
 // Serves dist/ with `vite preview`, drives a headless Chromium-based browser over the
 // DevTools protocol and prints one PASS/FAIL line per check. Exit code 1 on any failure.
@@ -16,7 +17,9 @@ import { fileURLToPath } from 'node:url'
 import { findBrowser, freePort, start, stop, waitForHttp } from './lib/processes.mjs'
 import { connect } from './lib/session.mjs'
 
-const SPECS = ['tickets', 'customers', 'agents', 'integration', 'analytics', 'settings', 'responsive']
+const SPECS = ['auth', 'tickets', 'customers', 'agents', 'integration', 'analytics', 'settings', 'responsive']
+// Run only when named: they write files into the repository rather than test behaviour.
+const OPTIONAL = ['docs']
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const args = process.argv.slice(2)
@@ -27,12 +30,13 @@ const option = (name) => {
 }
 const optionValues = new Set([option('--artifacts')].filter(Boolean))
 const requested = args.filter((a) => !a.startsWith('--') && !optionValues.has(a))
-const unknown = requested.filter((s) => !SPECS.includes(s))
+const ALL = [...SPECS, ...OPTIONAL]
+const unknown = requested.filter((s) => !ALL.includes(s))
 if (unknown.length) {
-  console.error(`Unknown spec(s): ${unknown.join(', ')}. Available: ${SPECS.join(', ')}`)
+  console.error(`Unknown spec(s): ${unknown.join(', ')}. Available: ${ALL.join(', ')}`)
   process.exit(2)
 }
-const specs = requested.length ? SPECS.filter((s) => requested.includes(s)) : SPECS
+const specs = requested.length ? ALL.filter((s) => requested.includes(s)) : SPECS
 
 if (!flag('--no-build')) {
   console.log('Building…')

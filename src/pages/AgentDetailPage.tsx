@@ -101,7 +101,7 @@ export function AgentDetailPage() {
               {
                 label: 'Satisfaction',
                 value: workload.csat === null ? '—' : `${Math.round(workload.csat)}%`,
-                hint: workload.csat === null ? 'No feedback yet' : `${workload.ratings} ${workload.ratings === 1 ? 'rating' : 'ratings'}`,
+                hint: workload.csat === null ? 'No feedback yet' : `${workload.ratings} sample ${workload.ratings === 1 ? 'rating' : 'ratings'}`,
               },
             ]}
           />

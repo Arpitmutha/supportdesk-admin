@@ -13,13 +13,13 @@ const STACK = [
 ]
 
 const LIMITATIONS = [
-  'No backend, database or authentication: one local admin profile per browser.',
+  'No backend or database. Sign-in is frontend-only demo authentication with no real security, server-side checks or authorization.',
   'All customers, agents and tickets are fictional sample data.',
   'Replies are saved as local records only — no email or messages are sent.',
   'Notifications are in-app only; there are no emails or push notifications.',
   'Data does not sync between browsers, devices or open tabs.',
   'Agent figures credit the current assignee only; no assignment history is reported.',
-  'Customer satisfaction ratings exist only in the sample data; new tickets are never rated.',
+  'Customer satisfaction ratings are fictional sample records. There is no customer portal, so no real feedback is collected and newly resolved tickets stay unrated.',
 ]
 
 export function AboutSettings() {

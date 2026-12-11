@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:e2e": "node tests/e2e/run.mjs"
+    "test:e2e": "node tests/e2e/run.mjs",
+    "screenshots": "node tests/e2e/run.mjs docs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

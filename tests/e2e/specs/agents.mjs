@@ -215,7 +215,7 @@ export default async function agents(t) {
       !d.tickets.some((x) => x.assigneeId === newId) && referenced.every((id) => d.tickets.find((x) => x.id === id).assigneeId === 'AGT-05'),
     )
     await evaluate(`__t.click('Delete agent', '[role=dialog] button')`)
-    await waitFor(`location.pathname === '/agents'`, 'redirect')
+    await waitFor(`location.pathname === '/agents' && document.querySelector('main')?.dataset.route === location.pathname && !!document.querySelector('main h1') && !document.querySelector('[data-loading]')`, 'redirect')
     check('Delete removes the agent', !(await data()).agents.some((a) => a.id === newId))
     check('Directory total back to 6', (await evaluate(`__t.metric('Total agents')`)) === '6')
 

@@ -58,7 +58,7 @@ export function TicketFilters({ query, agents, onChange, onClear, canClear, onEx
         <label className="sr-only" htmlFor="sort-tickets">Sort by</label>
         <select
           id="sort-tickets"
-          className={`${compactSelectClass} md:hidden`}
+          className={`${compactSelectClass} lg:hidden`}
           value={`${query.sort}:${query.dir}`}
           onChange={(e) => {
             const [sort, dir] = e.target.value.split(':') as [SortKey, TicketQuery['dir']]

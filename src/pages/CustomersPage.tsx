@@ -117,7 +117,7 @@ export function CustomersPage() {
             <label className="sr-only" htmlFor="sort-customers">Sort by</label>
             <select
               id="sort-customers"
-              className={`${compactSelectClass} md:hidden`}
+              className={`${compactSelectClass} lg:hidden`}
               value={`${query.sort}:${query.dir}`}
               onChange={(e) => {
                 const [sort, dir] = e.target.value.split(':') as [CustomerSortKey, CustomerQuery['dir']]
@@ -152,7 +152,7 @@ export function CustomersPage() {
           <EmptyState icon={SearchX} title="No customers match these filters" description="Try a different search term or remove some filters." action={<Button onClick={clearFilters}>Clear filters</Button>} />
         ) : (
           <>
-            <div className="hidden overflow-x-auto md:block">
+            <div className="hidden overflow-x-auto lg:block">
               <table className="w-full min-w-[900px] table-fixed text-left text-sm">
                 <colgroup>
                   <col className="w-[22%]" />
@@ -212,7 +212,7 @@ export function CustomersPage() {
               </table>
             </div>
 
-            <ul className="divide-y divide-slate-100 md:hidden">
+            <ul className="divide-y divide-slate-100 lg:hidden">
               {page.items.map((c) => {
                 const s = summaries.get(c.id) ?? EMPTY_CUSTOMER_SUMMARY
                 return (

@@ -16,6 +16,7 @@ import { EmptyState } from '../components/ui/EmptyState'
 import { MetricStrip } from '../components/ui/MetricStrip'
 import { Modal } from '../components/ui/Modal'
 import { formatDate, formatDateTime, formatHours, formatRelative } from '../lib/format'
+import { CSAT_NOTE } from '../lib/constants'
 import { averageResolutionHours, csatScore, isActive, isDone } from '../lib/metrics'
 import { useAppStore } from '../store/useAppStore'
 
@@ -162,9 +163,9 @@ export function CustomerDetailPage() {
             />
           </Card>
 
-          <Card title="Satisfaction history" description="Ratings left after resolution (fictional sample data)" bodyClassName="">
+          <Card title="Satisfaction history" description={CSAT_NOTE} bodyClassName="">
             {rated.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-slate-500">No satisfaction ratings yet. Ratings appear once resolved tickets receive feedback.</p>
+              <p className="px-5 py-8 text-center text-sm text-slate-500">No satisfaction ratings yet. Only the sample data contains ratings, so none will appear for new or newly resolved tickets.</p>
             ) : (
               <ul className="divide-y divide-slate-100">
                 {rated.map((t) => (

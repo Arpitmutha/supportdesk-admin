@@ -1,8 +1,7 @@
 import { CalendarRange, Download, RotateCcw, SearchX } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { BarList } from '../components/analytics/BarList'
-import { TrendChart } from '../components/analytics/TrendChart'
 import { useLayout } from '../components/layout/layoutContext'
 import { PageHeader } from '../components/layout/PageHeader'
 import { Button } from '../components/ui/Button'
@@ -10,6 +9,7 @@ import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { compactSelectClass } from '../components/ui/formStyles'
 import { MetricStrip } from '../components/ui/MetricStrip'
+import { ChartSkeleton } from '../components/ui/Skeleton'
 import { WorkloadMeter } from '../components/ui/WorkloadMeter'
 import { useUrlQuery } from '../hooks/useUrlQuery'
 import {
@@ -29,10 +29,13 @@ import {
   type AnalyticsQuery,
   type RangeKey,
 } from '../lib/analytics'
-import { CATEGORIES, STATUS_META } from '../lib/constants'
+import { CATEGORIES, CSAT_NOTE, STATUS_META } from '../lib/constants'
 import { downloadCsv } from '../lib/csv'
 import { formatHours } from '../lib/format'
 import { useAppStore } from '../store/useAppStore'
+
+// The trend chart is the only Recharts user here; load it in its own chunk.
+const TrendChart = lazy(() => import('../components/analytics/TrendChart').then((m) => ({ default: m.TrendChart })))
 
 const GRANULARITY_LABEL = { day: 'day', week: 'week', month: 'month' } as const
 
@@ -147,7 +150,7 @@ export function AnalyticsPage() {
               <li>Resolution figures use the time a ticket was <strong>resolved or closed</strong>. The trend plots resolutions on that date.</li>
               <li>Backlog, ageing and workload show those tickets as they are <strong>now</strong>; age is measured from creation to now.</li>
               <li>Agent figures use the <strong>current assignee</strong>; earlier assignees are not credited.</li>
-              <li>CSAT is the share of 1–5 ratings that are 4 or 5. Tickets without a rating are left out.</li>
+              <li>CSAT is the share of 1–5 ratings that are 4 or 5. Tickets without a rating are left out. {CSAT_NOTE}</li>
               <li>Everything is calculated live from this browser&apos;s demo data. Nothing is estimated or compared with fabricated history.</li>
             </ul>
           </div>
@@ -186,7 +189,7 @@ export function AnalyticsPage() {
             label: 'CSAT',
             value: formatPercent(kpis.csat),
             hint: kpis.ratings ? `${kpis.ratings} ${kpis.ratings === 1 ? 'rating' : 'ratings'}` : 'No ratings',
-            info: 'Share of customer ratings that are 4 or 5 out of 5, among tickets in this report that have a rating.',
+            info: `Share of ratings that are 4 or 5 out of 5, among tickets in this report that have a rating. ${CSAT_NOTE}`,
           },
           { label: 'Resolved tickets', value: kpis.resolved, hint: 'Resolved or closed', info: 'Tickets in this report whose status is Resolved or Closed.' },
         ]}
@@ -202,7 +205,9 @@ export function AnalyticsPage() {
             emptyBlock()
           ) : (
             <>
-              <TrendChart points={report.trend.points} caption={`Tickets created and resolved per ${report.trend.granularity}, ${period.label}`} />
+              <Suspense fallback={<ChartSkeleton className="h-72" />}>
+                <TrendChart points={report.trend.points} caption={`Tickets created and resolved per ${report.trend.granularity}, ${period.label}`} />
+              </Suspense>
               {report.trend.resolvedAfterPeriod > 0 && (
                 <p className="mt-2 text-xs text-slate-500">
                   {report.trend.resolvedAfterPeriod} {report.trend.resolvedAfterPeriod === 1 ? 'ticket was' : 'tickets were'} resolved after the period ended. They count in the KPIs but fall outside this chart.
@@ -224,12 +229,13 @@ export function AnalyticsPage() {
           {empty ? emptyBlock() : <BarList label="Tickets by priority" unit="tickets" items={report.priority.map((s) => ({ ...s, text: s.label }))} />}
         </Card>
 
-        <Card title="Satisfaction ratings" description={report.satisfaction.ratings ? `Average ${formatAverage(report.satisfaction.average)} / 5 from ${report.satisfaction.ratings} ${report.satisfaction.ratings === 1 ? 'rating' : 'ratings'}` : 'Ratings customers left after resolution'}>
+        <Card title="Satisfaction ratings" description={report.satisfaction.ratings ? `Average ${formatAverage(report.satisfaction.average)} / 5 from ${report.satisfaction.ratings} ${report.satisfaction.ratings === 1 ? 'rating' : 'ratings'}` : 'Sample ratings recorded after resolution'}>
           {report.satisfaction.ratings === 0 ? (
             emptyBlock(empty ? undefined : 'No customer ratings for tickets in this report yet.')
           ) : (
             <BarList label="Satisfaction rating distribution" unit="ratings" items={report.satisfaction.slices.map((s) => ({ ...s, text: s.label }))} />
           )}
+          <p className="mt-4 text-xs leading-relaxed text-slate-500">{CSAT_NOTE}</p>
         </Card>
 
         <Card className="xl:col-span-3" title="Agent performance" description="Tickets in this report by current assignee" bodyClassName="">

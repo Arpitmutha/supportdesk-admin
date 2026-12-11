@@ -1,7 +1,8 @@
-import { ChevronDown, RotateCcw, UserCog } from 'lucide-react'
+import { ChevronDown, LogOut, RotateCcw, UserCog } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '../../store/useAppStore'
+import { useAuth } from '../../store/useAuth'
 import { usePreferences } from '../../store/usePreferences'
 import { Avatar } from '../ui/Avatar'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
@@ -9,6 +10,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog'
 export function ProfileMenu() {
   const { resetDemoData } = useAppStore()
   const { profile } = usePreferences().prefs
+  const { logout } = useAuth()
   const [open, setOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -54,7 +56,7 @@ export function ProfileMenu() {
           <div className="border-b border-slate-100 px-4 pb-3 pt-2">
             <p className="truncate text-sm font-medium text-slate-900">{profile.name}</p>
             <p className="truncate text-xs text-slate-500">{profile.email}</p>
-            <p className="mt-1.5 text-[11px] text-slate-400">Local demo profile · no sign-in</p>
+            <p className="mt-1.5 text-[11px] text-slate-400">Demo session · frontend-only sign-in</p>
           </div>
           <button
             role="menuitem"
@@ -75,6 +77,18 @@ export function ProfileMenu() {
             className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
           >
             <RotateCcw className="size-4 text-slate-400" /> Reset demo data
+          </button>
+          <div className="my-1.5 border-t border-slate-100" />
+          <button
+            role="menuitem"
+            onClick={() => {
+              setOpen(false)
+              logout()
+              navigate('/login', { replace: true })
+            }}
+            className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+          >
+            <LogOut className="size-4 text-slate-400" /> Sign out
           </button>
         </div>
       )}

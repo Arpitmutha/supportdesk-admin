@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CHANNELS, PRIORITIES, PRIORITY_META, STATUS_META, STATUS_ORDER } from '../../lib/constants'
+import { CHANNELS, CSAT_NOTE, PRIORITIES, PRIORITY_META, STATUS_META, STATUS_ORDER } from '../../lib/constants'
 import { formatDate, formatDateTime, formatHours, formatRelative } from '../../lib/format'
 import type { Agent, Customer, Ticket, TicketChanges } from '../../types'
 import { Avatar } from '../ui/Avatar'
@@ -111,7 +111,7 @@ export function TicketDetailsCard({ ticket }: { ticket: Ticket }) {
         <Row label="Last updated"><span title={formatRelative(ticket.updatedAt)}>{formatDateTime(ticket.updatedAt)}</span></Row>
         <Row label="Resolved">{ticket.resolvedAt ? formatDateTime(ticket.resolvedAt) : '—'}</Row>
         <Row label="Resolution time">{formatHours(resolutionHours)}</Row>
-        <Row label="Satisfaction">{ticket.satisfaction ? `${ticket.satisfaction} / 5` : '—'}</Row>
+        <Row label="Satisfaction"><span title={CSAT_NOTE}>{ticket.satisfaction ? `${ticket.satisfaction} / 5 (sample)` : 'Not rated'}</span></Row>
       </dl>
     </Card>
   )

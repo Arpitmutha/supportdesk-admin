@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useAppStore } from '../../store/useAppStore'
 import { usePreferences } from '../../store/usePreferences'
 import { TicketFormModal } from '../tickets/TicketFormModal'
+import { PageSkeleton } from '../ui/Skeleton'
 import { Toast, type ToastMessage } from '../ui/Toast'
 import type { LayoutContext } from './layoutContext'
 import { findNavItem } from './navigation'
@@ -44,8 +45,12 @@ export function AppLayout() {
       />
       <div className={`flex min-h-screen min-w-0 flex-col transition-[padding] duration-200 ${collapsed ? 'lg:pl-[68px]' : 'lg:pl-60'}`}>
         <Topbar onOpenMobileNav={() => setMobileOpen(true)} onCreateTicket={openCreateTicket} />
-        <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <Outlet context={outletContext} />
+        {/* data-route is the path actually on screen; it lags location while a page chunk loads */}
+        <main data-route={pathname} className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {/* Pages load as separate chunks; the shell stays interactive meanwhile */}
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet context={outletContext} />
+          </Suspense>
         </main>
         <footer className="border-t border-slate-200 px-4 py-4 text-center text-xs text-slate-400 sm:px-6">
           SupportDesk · Demo prototype for an internship project. All data is fictional and stored locally in your browser.

@@ -1,6 +1,8 @@
 // Desktop and mobile layout checks plus screenshots (saved to the artifacts directory).
 import { DESKTOP, MOBILE } from '../lib/session.mjs'
 
+const TABLET = { width: 834, height: 1112 }
+
 const PAGES = [
   ['overview', '/'],
   ['tickets', '/tickets'],
@@ -32,7 +34,23 @@ export default async function responsive(t) {
       const scroll = await evaluate(`(() => { const el = __t.section('Assigned tickets').querySelector('.overflow-x-auto'); return el.scrollWidth - el.clientWidth })()`)
       check('Desktop agent profile: assigned tickets table fits without scrolling', scroll <= 0, `${scroll}px`)
       await go('/customers')
-      check('Desktop customers: table visible, cards hidden', await evaluate(`__t.visible(document.querySelector('main table')) && !__t.visible(document.querySelector('main ul.md\\\\:hidden'))`))
+      check('Desktop customers: table visible, cards hidden', await evaluate(`__t.visible(document.querySelector('main table')) && !__t.visible(document.querySelector('main ul.lg\\\\:hidden'))`))
+    })
+
+    await step('Tablet', async () => {
+      await t.viewport(TABLET, true)
+      for (const [name, path] of PAGES) {
+        await go(path)
+        const extra = await evaluate(overflow)
+        check(`Tablet ${name}: no horizontal page overflow`, extra <= 0, `${extra}px`)
+        await t.screenshot(`tablet-${name}`)
+      }
+      for (const [name, path, sort] of [['tickets', '/tickets', '#sort-tickets'], ['customers', '/customers', null], ['agents', '/agents', null]]) {
+        await go(path)
+        const ok = await evaluate(`!__t.visible(document.querySelector('main table')) && document.querySelectorAll('main ul.lg\\\\:hidden > li').length > 0`)
+        const sortOk = sort ? await evaluate(`__t.visible(document.querySelector('${sort}'))`) : true
+        check(`Tablet ${name}: readable card list (no squeezed table) with sort control`, ok && sortOk)
+      }
     })
 
     await step('Mobile', async () => {
@@ -45,9 +63,9 @@ export default async function responsive(t) {
       }
 
       await go('/customers')
-      check('Mobile customers: cards replace the table', await evaluate(`!__t.visible(document.querySelector('main table')) && document.querySelectorAll('main ul.md\\\\:hidden > li').length === 10`))
+      check('Mobile customers: cards replace the table', await evaluate(`!__t.visible(document.querySelector('main table')) && document.querySelectorAll('main ul.lg\\\\:hidden > li').length === 10`))
       await go('/agents')
-      check('Mobile agents: cards with workload meters', await evaluate(`document.querySelectorAll('main ul.md\\\\:hidden [role=meter]').length === 6`))
+      check('Mobile agents: cards with workload meters', await evaluate(`document.querySelectorAll('main ul.lg\\\\:hidden [role=meter]').length === 6`))
       await go('/agents/AGT-01')
       const order = await evaluate(`(() => {
         const settings = [...document.querySelectorAll('main section')].find(s => s.innerText.includes('Availability & capacity'))
