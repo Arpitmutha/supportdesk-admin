@@ -21,11 +21,11 @@ export default async function tickets(t) {
   await step('Dashboard link', async () => {
     const first = await evaluate(`__t.section('Recent tickets').querySelector('a[href^="/tickets/"]').getAttribute('href')`)
     await evaluate(`(__t.section('Recent tickets').querySelector('a[href^="/tickets/"]').click(), true)`)
-    await waitFor(`location.pathname.startsWith('/tickets/TKT')`, 'detail url')
+    await waitFor(`location.pathname.startsWith('/tickets/TKT') && document.querySelector('main')?.dataset.route === location.pathname && !document.querySelector('[data-loading]')`, 'detail url')
     check('Dashboard recent ticket opens detail page', (await url()) === first, first)
     await go('/')
     await evaluate(`(__t.section('Recent tickets').querySelectorAll('tbody tr')[1].querySelector('td:nth-child(2)').click(), true)`)
-    await waitFor(`location.pathname.startsWith('/tickets/TKT')`, 'row click url')
+    await waitFor(`location.pathname.startsWith('/tickets/TKT') && document.querySelector('main')?.dataset.route === location.pathname && !document.querySelector('[data-loading]')`, 'row click url')
     check('Dashboard row click navigates', (await url()).startsWith('/tickets/TKT'))
   })
 
@@ -304,7 +304,7 @@ export default async function tickets(t) {
     await evaluate(`__t.set('#global-search', 'billing')`)
     await waitFor(`!!__t.byText('matching tickets', 'header a')`, 'view all')
     await evaluate(`__t.click('matching tickets', 'header a')`)
-    await waitFor(`location.pathname === '/tickets' && location.search.includes('q=billing') && !!document.querySelector('#ticket-search')`, 'view all nav')
+    await waitFor(`location.pathname === '/tickets' && location.search.includes('q=billing') && !!document.querySelector('#ticket-search') && document.querySelector('main')?.dataset.route === location.pathname && !document.querySelector('[data-loading]')`, 'view all nav')
     check('Global search "View all" opens filtered list', (await evaluate(`document.querySelector('#ticket-search').value`)) === 'billing')
     await go('/tickets/TKT-1016')
     const conv = await evaluate(`[...document.querySelectorAll('main section')].find(s => s.innerText.includes('Conversation history')).innerText`)
@@ -314,7 +314,7 @@ export default async function tickets(t) {
   await step('List state', async () => {
     await go('/tickets?priority=urgent&sort=updated')
     await evaluate(`(document.querySelector('main table tbody tr a').click(), true)`)
-    await waitFor(`location.pathname.startsWith('/tickets/TKT')`, 'open from list')
+    await waitFor(`location.pathname.startsWith('/tickets/TKT') && document.querySelector('main')?.dataset.route === location.pathname && !document.querySelector('[data-loading]')`, 'open from list')
     await evaluate(`([...document.querySelectorAll('main nav[aria-label=Breadcrumb] a')].find(a => a.textContent === 'Tickets').click(), true)`)
     await waitFor(`location.pathname === '/tickets' && document.querySelector('main')?.dataset.route === location.pathname && !!document.querySelector('main h1') && !document.querySelector('[data-loading]')`, 'back to list')
     check('Breadcrumb returns to list with filters kept', (await url()) === '/tickets?priority=urgent&sort=updated', await url())

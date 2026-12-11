@@ -93,7 +93,7 @@ export default async function auth(t) {
     check('“Fill in demo credentials” fills both fields', true)
     await fill(`  ${DEMO.email.toUpperCase()} `, DEMO.password)
     await submit()
-    await waitFor(`location.pathname === '/tickets' && !!document.querySelector('main h1')`, 'deep link after login')
+    await waitFor(`location.pathname === '/tickets' && !!document.querySelector('main h1') && document.querySelector('main')?.dataset.route === location.pathname && !document.querySelector('[data-loading]')`, 'deep link after login')
     check('Email match ignores case and surrounding spaces', true)
     check('Deep link (path and query) restored after sign-in', (await t.url()) === '/tickets?q=billing', await t.url())
     const s = await session()
@@ -131,7 +131,7 @@ export default async function auth(t) {
 
   await step('Logout keeps data and returns to login', async () => {
     await evaluate(`__t.click('Sign in as demo admin')`)
-    await waitFor(`location.pathname === '/' && !!document.querySelector('main h1')`, 'demo login')
+    await waitFor(`location.pathname === '/' && !!document.querySelector('main h1') && document.querySelector('main')?.dataset.route === location.pathname && !document.querySelector('[data-loading]')`, 'demo login')
     check('“Sign in as demo admin” signs in to Overview', (await session())?.email === DEMO.email)
 
     // Make a change so we can prove data survives logout.
@@ -179,6 +179,14 @@ export default async function auth(t) {
     await open('/login')
     check('Desktop: brand panel shown', await evaluate(`__t.visible(document.querySelector('aside'))`))
     await t.screenshot('login-desktop')
+    check('Login: disclosure is muted text, not a warning box', await evaluate(`!document.querySelector('main [class*="bg-amber"], main [class*="border-amber"]')`))
+    for (const vp of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
+      await t.viewport(vp)
+      await open('/login')
+      const extra = await evaluate('document.documentElement.scrollHeight - window.innerHeight')
+      check(`Login fits ${vp.width}×${vp.height} without vertical scrolling`, extra <= 0, `${extra}px`)
+    }
+    await t.viewport(DESKTOP)
   })
 
   // Leave a signed-in session for the specs that follow.

@@ -1,4 +1,4 @@
-import { BarChart3, Eye, EyeOff, Info, LifeBuoy, LogIn, ShieldAlert, Ticket, Users } from 'lucide-react'
+import { BarChart3, Eye, EyeOff, LifeBuoy, LogIn, Ticket, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../components/ui/Button'
@@ -111,9 +111,9 @@ export function LoginPage() {
         <p className="text-xs opacity-80">Demo prototype · all customers, agents and tickets are fictional sample data.</p>
       </aside>
 
-      <main className="flex min-h-dvh items-center justify-center px-4 py-10 sm:px-6">
+      <main className="flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6">
         <div className="w-full max-w-md">
-          <div className="mb-6 flex items-center gap-2.5 lg:hidden">
+          <div className="mb-5 flex items-center gap-2.5 lg:hidden">
             <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-on-accent shadow-sm">
               <LifeBuoy className="size-5" strokeWidth={2.2} aria-hidden />
             </span>
@@ -123,16 +123,9 @@ export function LoginPage() {
             </span>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
             <h1 className="text-xl font-semibold tracking-tight text-slate-900">Sign in to SupportDesk</h1>
             <p className="mt-1 text-sm text-slate-500">Use the demo administrator account to open the admin console.</p>
-
-            <div className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800" data-testid="auth-notice">
-              <ShieldAlert className="mt-px size-4 shrink-0" aria-hidden />
-              <p>
-                <strong>Frontend-only demo authentication.</strong> Credentials are checked in your browser and the session is kept in local storage. This is not real security: there is no server-side authentication or authorization.
-              </p>
-            </div>
 
             {formError && (
               <div id="login-error" role="alert" className="mt-5 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
@@ -184,7 +177,7 @@ export function LoginPage() {
               </Button>
             </form>
 
-            <section aria-labelledby="demo-credentials-title" className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4" data-testid="demo-credentials">
+            <section aria-labelledby="demo-credentials-title" className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4" data-testid="demo-credentials">
               <h2 id="demo-credentials-title" className="text-sm font-semibold text-slate-800">Demo credentials</h2>
               <dl className="mt-2 grid grid-cols-[5.5rem_1fr] gap-y-1 text-sm">
                 <dt className="text-slate-500">Email</dt>
@@ -200,11 +193,14 @@ export function LoginPage() {
               </div>
             </section>
 
-            <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-slate-500">
-              <Info className="mt-px size-3.5 shrink-0" aria-hidden />
-              There is no registration or password reset because this prototype has no backend. Signing out keeps your demo data in this browser.
-            </p>
           </div>
+
+          <footer data-testid="auth-notice" className="mt-4 space-y-1 px-2 text-center text-xs leading-relaxed text-slate-500">
+            <p>
+              <span className="font-medium text-slate-600">Frontend-only demo authentication.</span> Credentials are checked in the browser. This is not real security: there is no server-side authentication or authorization.
+            </p>
+            <p>Data and the session are stored in this browser. No registration or password reset, as there is no backend.</p>
+          </footer>
         </div>
       </main>
     </div>

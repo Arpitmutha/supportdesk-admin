@@ -14,7 +14,7 @@ export default async function settings(t) {
     await go('/')
     await evaluate(`(document.querySelector('button[aria-label="Open profile menu"]').click(), true)`)
     await evaluate(`__t.click('Account settings', '[role=menuitem]')`)
-    await waitFor(`location.pathname === '/settings' && !!document.querySelector('#profile-form')`, 'account settings')
+    await waitFor(`location.pathname === '/settings' && !!document.querySelector('#profile-form') && document.querySelector('main')?.dataset.route === location.pathname && !document.querySelector('[data-loading]')`, 'account settings')
     check('Profile menu "Account settings" opens the profile section', (await url()).includes('section=profile'))
     check('Profile is labelled as a local demo profile', (await evaluate('__t.text()')).includes('not an authenticated account'))
     check('Save is disabled until something changes', await evaluate(`__t.byText('Save changes', 'main button').disabled`))

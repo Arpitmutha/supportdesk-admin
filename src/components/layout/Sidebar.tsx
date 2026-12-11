@@ -1,4 +1,4 @@
-import { FlaskConical, LifeBuoy, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { LifeBuoy, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { NAV_ITEMS } from './navigation'
 
@@ -56,17 +56,6 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
   )
 }
 
-function DemoNotice() {
-  return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
-      <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-900">
-        <FlaskConical className="size-3.5" /> Demo prototype
-      </p>
-      <p className="mt-1 text-[11px] leading-relaxed text-amber-800">Fictional data, stored only in this browser.</p>
-    </div>
-  )
-}
-
 export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onCloseMobile }: SidebarProps) {
   return (
     <>
@@ -82,14 +71,7 @@ export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onCloseMobil
         <div className={`flex-1 overflow-y-auto py-4 ${collapsed ? 'px-2.5' : 'px-3'}`}>
           <NavList collapsed={collapsed} />
         </div>
-        <div className={`space-y-3 border-t border-slate-100 p-3`}>
-          {collapsed ? (
-            <div className="flex justify-center" title="Demo prototype — fictional data stored in this browser">
-              <FlaskConical className="size-4 text-amber-600" />
-            </div>
-          ) : (
-            <DemoNotice />
-          )}
+        <div className="border-t border-slate-100 p-3">
           <button
             onClick={onToggleCollapsed}
             className={`flex h-9 w-full items-center gap-3 rounded-lg text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-800 ${collapsed ? 'justify-center' : 'px-3'}`}
@@ -122,9 +104,7 @@ export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onCloseMobil
           <div className="flex-1 overflow-y-auto px-3 py-4">
             <NavList collapsed={false} onNavigate={onCloseMobile} />
           </div>
-          <div className="border-t border-slate-100 p-3">
-            <DemoNotice />
-          </div>
+          <p className="border-t border-slate-100 px-4 py-3 text-[11px] text-slate-500">Demo prototype · data stored in this browser</p>
         </aside>
       </div>
     </>

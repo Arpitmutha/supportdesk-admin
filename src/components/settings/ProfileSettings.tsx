@@ -1,4 +1,3 @@
-import { Info } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { validateProfile, type ProfileErrors } from '../../lib/validation'
 import { DEFAULT_PROFILE, type AdminProfile } from '../../store/preferences'
@@ -45,10 +44,7 @@ export function ProfileSettings() {
 
   return (
     <Card title="Admin profile" description="How you appear in the top bar and in new ticket activity">
-      <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs leading-relaxed text-blue-800">
-        <Info className="mt-px size-4 shrink-0" />
-        <p>This is a <strong>local demo profile</strong>, not an authenticated account. It is stored only in this browser. Editing it does not change the demo sign-in credentials.</p>
-      </div>
+      <p className="mb-5 text-xs leading-relaxed text-slate-500">A local demo profile, not an authenticated account. It is stored only in this browser and does not change the demo sign-in credentials.</p>
 
       <form id="profile-form" onSubmit={submit} noValidate className="space-y-4">
         <div className="flex items-center gap-3">

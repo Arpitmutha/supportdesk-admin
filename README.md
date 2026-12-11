@@ -25,7 +25,7 @@ It was built as an internship portfolio project with **AI assistance**. It runs 
 - [Authentication (frontend-only demo)](#authentication-frontend-only-demo)
 - [Getting started](#getting-started)
 - [Testing](#testing)
-- [Deployment (Netlify)](#deployment-netlify)
+- [Deployment (Vercel)](#deployment-vercel)
 - [Limitations](#limitations)
 - [Future improvements](#future-improvements)
 - [License](#license)
@@ -162,7 +162,7 @@ supportdesk-admin/
 │   ├── App.tsx              Routes
 │   └── main.tsx             Entry point and providers
 ├── tests/e2e/               End-to-end suite (runner, helpers, specs)
-├── netlify.toml             Netlify build and SPA fallback
+├── vercel.json              Vercel build settings and SPA rewrite
 └── package.json
 ```
 
@@ -285,21 +285,22 @@ Analytics expectations are recalculated by the test itself rather than hard-code
 
 The suite needs Node.js 22+ (for the built-in `WebSocket`) and Chrome, Edge or Chromium. Set `BROWSER_PATH` if the browser is not found automatically.
 
-## Deployment (Netlify)
+## Deployment (Vercel)
 
-The repository includes [`netlify.toml`](netlify.toml):
+The repository includes [`vercel.json`](vercel.json):
 
-- build command `npm run build`, publish directory `dist`, Node 24
-- a `/* → /index.html` (200) rewrite, so deep links such as `/tickets/TKT-1001` or `/login` work on refresh
+- framework preset **Vite**, install command `npm ci`, build command `npm run build`, output directory `dist`
+- a rewrite of every path to `/index.html`. Vercel serves real files first (JS, CSS, favicon), so client-side routes such as `/login`, `/tickets` or `/tickets/TKT-1001` load on direct navigation and on refresh.
 - long-term caching for hashed files in `/assets`
 
 Steps:
 
 1. Push the repository to GitHub.
-2. In Netlify, choose **Add new site → Import an existing project** and select the repository. The settings are read from `netlify.toml`.
-3. Deploy.
+2. In Vercel, choose **Add New… → Project** and import the repository. The settings are read from `vercel.json`; leave the root directory as the repository root.
+3. Keep the Node.js version at 20.x or newer in the project settings (Vite 8 needs Node 20.19+ or 22.12+).
+4. Deploy.
 
-No environment variables, secrets, paid services or server functions are needed. The app uses relative URLs only.
+No environment variables, secrets, serverless functions, databases or paid services are needed. The app makes no network requests and uses relative URLs only.
 
 ## Limitations
 

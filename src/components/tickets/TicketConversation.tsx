@@ -1,4 +1,4 @@
-import { Info, NotebookPen } from 'lucide-react'
+import { NotebookPen } from 'lucide-react'
 import { useState } from 'react'
 import { CHANNELS } from '../../lib/constants'
 import { formatDateTime, formatRelative } from '../../lib/format'
@@ -57,10 +57,7 @@ export function TicketConversation({ ticket, customer, messages }: { ticket: Tic
         </div>
       </header>
 
-      <div className="flex items-start gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-2.5 text-xs text-slate-500">
-        <Info className="mt-px size-3.5 shrink-0" />
-        <p>Demo prototype: customer messages are fictional sample data, and support replies are saved only as local records — no email or message is sent.</p>
-      </div>
+      <p className="border-b border-slate-100 px-5 py-2.5 text-xs text-slate-500">Customer messages are fictional sample data. Replies are saved as local records only — no email or message is sent.</p>
 
       {visible.length === 0 ? (
         <div className="flex flex-col items-center px-6 py-10 text-center">
