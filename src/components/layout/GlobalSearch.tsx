@@ -1,5 +1,6 @@
 import { Headset, Search, Ticket, Users } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAppStore } from '../../store/useAppStore'
 import { StatusBadge } from '../ui/Badge'
 
@@ -7,8 +8,8 @@ const MAX_PER_GROUP = 5
 
 /**
  * Searches tickets, customers and agents in the local data store.
- * Results are informational in Phase 1 — detail pages arrive with the Tickets,
- * Customers and Agents modules in Phase 2.
+ * Ticket results open the ticket; customer and agent results are previews until
+ * those modules are built.
  */
 export function GlobalSearch() {
   const { data } = useAppStore()
@@ -16,6 +17,12 @@ export function GlobalSearch() {
   const [open, setOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
+  const navigate = useNavigate()
+  const close = () => {
+    setOpen(false)
+    setQuery('')
+    inputRef.current?.blur()
+  }
 
   // Ctrl/⌘ + K focuses search
   useEffect(() => {
@@ -63,7 +70,15 @@ export function GlobalSearch() {
           setOpen(true)
         }}
         onFocus={() => setOpen(true)}
-        onKeyDown={(e) => e.key === 'Escape' && (setOpen(false), inputRef.current?.blur())}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            setOpen(false)
+            inputRef.current?.blur()
+          } else if (e.key === 'Enter' && query.trim()) {
+            navigate(`/tickets?q=${encodeURIComponent(query.trim())}`)
+            close()
+          }
+        }}
         placeholder="Search tickets, customers, agents…"
         className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-14 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:outline-none focus:ring-3 focus:ring-blue-100"
       />
@@ -80,15 +95,26 @@ export function GlobalSearch() {
               {results.tickets.length > 0 && (
                 <ResultGroup title="Tickets" icon={Ticket} count={results.tickets.length}>
                   {results.tickets.slice(0, MAX_PER_GROUP).map((t) => (
-                    <li key={t.id} className="flex items-center gap-3 px-4 py-2">
-                      <span className="w-[70px] shrink-0 font-mono text-xs text-slate-500">{t.id}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm text-slate-800">{t.subject}</span>
-                        <span className="block truncate text-xs text-slate-500">{results.customerName.get(t.customerId)}</span>
-                      </span>
-                      <StatusBadge status={t.status} />
+                    <li key={t.id}>
+                      <Link to={`/tickets/${t.id}`} onClick={close} className="flex items-center gap-3 px-4 py-2 hover:bg-slate-50 focus:bg-slate-50 focus:outline-none">
+                        <span className="w-[70px] shrink-0 font-mono text-xs text-slate-500">{t.id}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm text-slate-800">{t.subject}</span>
+                          <span className="block truncate text-xs text-slate-500">{results.customerName.get(t.customerId)}</span>
+                        </span>
+                        <StatusBadge status={t.status} />
+                      </Link>
                     </li>
                   ))}
+                  <li>
+                    <Link
+                      to={`/tickets?q=${encodeURIComponent(query.trim())}`}
+                      onClick={close}
+                      className="block px-4 py-2 text-xs font-medium text-blue-600 hover:bg-slate-50"
+                    >
+                      View all {results.tickets.length} matching {results.tickets.length === 1 ? 'ticket' : 'tickets'} →
+                    </Link>
+                  </li>
                 </ResultGroup>
               )}
               {results.customers.length > 0 && (
@@ -111,9 +137,11 @@ export function GlobalSearch() {
                   ))}
                 </ResultGroup>
               )}
-              <p className="border-t border-slate-100 bg-slate-50 px-4 py-2 text-[11px] text-slate-500">
-                Preview only — opening records will be available when the Tickets, Customers and Agents modules ship in Phase 2.
-              </p>
+              {(results.customers.length > 0 || results.agents.length > 0) && (
+                <p className="border-t border-slate-100 bg-slate-50 px-4 py-2 text-[11px] text-slate-500">
+                  Customer and agent results are previews — their records open once those modules are built.
+                </p>
+              )}
             </>
           )}
         </div>

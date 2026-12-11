@@ -30,3 +30,6 @@ export const AVAILABILITY_META: Record<AgentAvailability, { label: string; dot: 
   away: { label: 'Away', dot: 'bg-amber-400' },
   offline: { label: 'Offline', dot: 'bg-slate-300' },
 }
+
+/** The signed-in persona for this demo (there is no authentication). */
+export const ADMIN = { name: 'Demo Admin', email: 'admin@supportdesk.example', role: 'Workspace administrator' }

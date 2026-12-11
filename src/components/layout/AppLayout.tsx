@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { preferences } from '../../services/storage'
-import { CreateTicketModal } from '../tickets/CreateTicketModal'
-import { Toast } from '../ui/Toast'
+import { TicketFormModal } from '../tickets/TicketFormModal'
+import { Toast, type ToastMessage } from '../ui/Toast'
 import type { LayoutContext } from './layoutContext'
 import { findNavItem } from './navigation'
 import { Sidebar } from './Sidebar'
@@ -12,20 +12,23 @@ export function AppLayout() {
   const [collapsed, setCollapsed] = useState(() => preferences.get('sidebarCollapsed', false))
   const [mobileOpen, setMobileOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
-  const [toast, setToast] = useState<string | null>(null)
+  const [toast, setToast] = useState<ToastMessage | null>(null)
   const { pathname } = useLocation()
 
   useEffect(() => preferences.set('sidebarCollapsed', collapsed), [collapsed])
 
   useEffect(() => {
     const item = findNavItem(pathname)
-    document.title = `${item ? item.label : 'Not found'} · SupportDesk (Demo)`
+    const ticketId = pathname.match(/^\/tickets\/([^/]+)/)?.[1]
+    const label = ticketId ? decodeURIComponent(ticketId) : item ? item.label : 'Not found'
+    document.title = `${label} · SupportDesk (Demo)`
   }, [pathname])
 
   const openCreateTicket = useCallback(() => setCreateOpen(true), [])
   const closeCreateTicket = useCallback(() => setCreateOpen(false), [])
   const dismissToast = useCallback(() => setToast(null), [])
-  const outletContext: LayoutContext = { openCreateTicket }
+  const notify = useCallback<LayoutContext['notify']>((text, action) => setToast({ id: Date.now(), text, action }), [])
+  const outletContext = useMemo<LayoutContext>(() => ({ openCreateTicket, notify }), [openCreateTicket, notify])
 
   return (
     <div className="min-h-screen">
@@ -44,12 +47,12 @@ export function AppLayout() {
           SupportDesk · Demo prototype for an internship project. All data is fictional and stored locally in your browser.
         </footer>
       </div>
-      <CreateTicketModal
+      <TicketFormModal
         open={createOpen}
         onClose={closeCreateTicket}
-        onCreated={(t) => setToast(`${t.id} created — dashboard figures updated.`)}
+        onSaved={(t) => notify(`${t.id} created.`, { label: 'View ticket', to: `/tickets/${t.id}` })}
       />
-      <Toast message={toast} onDismiss={dismissToast} />
+      <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   )
 }

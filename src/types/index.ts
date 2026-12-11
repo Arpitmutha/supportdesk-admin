@@ -6,6 +6,7 @@ export type TicketChannel = 'email' | 'chat' | 'phone' | 'portal'
 export interface Ticket {
   id: string
   subject: string
+  /** The customer's original request — shown as the first entry of the conversation */
   description: string
   customerId: string
   assigneeId: string | null
@@ -44,12 +45,34 @@ export interface Agent {
   capacity: number
 }
 
+/**
+ * reply    — support reply to the customer (local demo record, never sent)
+ * customer — follow-up message from the customer (fictional sample data)
+ * note     — internal note, visible to the support team only
+ */
+export type MessageKind = 'reply' | 'customer' | 'note'
+
+export interface TicketMessage {
+  id: string
+  ticketId: string
+  kind: MessageKind
+  author: string
+  body: string
+  createdAt: string
+}
+
 export type ActivityType =
   | 'ticket_created'
   | 'ticket_assigned'
   | 'status_changed'
+  | 'priority_changed'
+  | 'ticket_updated'
   | 'ticket_resolved'
+  | 'ticket_reopened'
   | 'ticket_closed'
+  | 'reply_added'
+  | 'note_added'
+  | 'ticket_deleted'
 
 export interface Activity {
   id: string
@@ -65,9 +88,11 @@ export interface AppData {
   customers: Customer[]
   agents: Agent[]
   activities: Activity[]
+  messages: TicketMessage[]
 }
 
-export interface NewTicketInput {
+/** Fields an admin can set when creating or editing a ticket */
+export interface TicketFormInput {
   subject: string
   description: string
   customerId: string
@@ -76,3 +101,9 @@ export interface NewTicketInput {
   category: TicketCategory
   channel: TicketChannel
 }
+
+/** Same shape as the form input; named for create call sites */
+export type NewTicketInput = TicketFormInput
+
+/** Any subset of editable ticket fields, including workflow fields */
+export type TicketChanges = Partial<TicketFormInput & { status: TicketStatus }>

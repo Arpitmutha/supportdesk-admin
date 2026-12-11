@@ -107,7 +107,7 @@ export function OverviewPage() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
-          <RecentTicketsTable tickets={tickets} customers={customers} agents={agents} />
+          <RecentTicketsTable tickets={tickets} />
         </div>
         <RecentActivity activities={activities} />
       </div>

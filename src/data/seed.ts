@@ -8,6 +8,7 @@ import type {
   TicketCategory,
   TicketChannel,
   TicketPriority,
+  TicketMessage,
   TicketStatus,
 } from '../types'
 
@@ -122,9 +123,22 @@ export function createSeedData(now: number = Date.now()): AppData {
 
   const tickets: Ticket[] = []
   const activities: Activity[] = []
+  const messages: TicketMessage[] = []
   let activitySeq = 1
+  let messageSeq = 1
   const addActivity = (a: Omit<Activity, 'id'>) => {
     activities.push({ id: `ACT-${String(activitySeq++).padStart(4, '0')}`, ...a })
+  }
+  const addMessage = (ticketId: string, kind: TicketMessage['kind'], author: string, body: string, at: number) => {
+    messages.push({ id: `MSG-${String(messageSeq++).padStart(4, '0')}`, ticketId, kind, author, body, createdAt: iso(at) })
+    addActivity({
+      type: kind === 'note' ? 'note_added' : 'reply_added',
+      ticketId,
+      actor: author,
+      message: kind === 'note' ? `added an internal note to ${ticketId}` : `replied on ${ticketId}`,
+      createdAt: iso(at),
+    })
+    return at
   }
 
   ticketRows.forEach((row, i) => {
@@ -132,30 +146,54 @@ export function createSeedData(now: number = Date.now()): AppData {
     const id = `TKT-${1001 + i}`
     const createdAt = now - daysAgo * DAY
     const customer = customers[cIdx]
+    const firstName = customer.name.split(' ')[0]
     const agent = aIdx === null ? null : agents[aIdx]
     const resolvedAt = resHours === null ? null : createdAt + resHours * HOUR
     // Closed tickets close one day after resolution (capped at "now").
     const closedAt = status === 'closed' && resolvedAt ? Math.min(resolvedAt + DAY, now) : null
 
     let updatedAt = createdAt
+    const touch = (t: number) => (updatedAt = Math.max(updatedAt, t))
     addActivity({ type: 'ticket_created', ticketId: id, actor: customer.name, message: `created ${id} via ${channel}`, createdAt: iso(createdAt) })
 
     if (agent) {
       const assignedAt = Math.min(createdAt + 0.4 * HOUR, now)
-      updatedAt = assignedAt
+      touch(assignedAt)
       addActivity({ type: 'ticket_assigned', ticketId: id, actor: 'Auto-routing', message: `assigned ${id} to ${agent.name}`, createdAt: iso(assignedAt) })
+
+      if (status === 'open' && i % 2 === 1) {
+        const noteAt = Math.min(assignedAt + 0.5 * HOUR, now - 0.05 * HOUR)
+        if (noteAt > assignedAt) touch(addMessage(id, 'note', agent.name, 'Picked this up — reviewing logs before replying to the customer.', noteAt))
+      }
 
       if (status !== 'open') {
         const startedAt = Math.min(createdAt + Math.min(2, (resHours ?? 4) / 2) * HOUR, now)
-        updatedAt = startedAt
+        touch(startedAt)
         addActivity({ type: 'status_changed', ticketId: id, actor: agent.name, message: `moved ${id} to In Progress`, createdAt: iso(startedAt) })
+
+        let replyAt = startedAt + 0.25 * HOUR
+        if (resolvedAt) replyAt = Math.max(startedAt, Math.min(replyAt, resolvedAt - 0.3 * HOUR))
+        replyAt = Math.min(replyAt, now)
+        touch(addMessage(id, 'reply', agent.name, FIRST_RESPONSE[category](firstName), replyAt))
+
+        if (status === 'in_progress') {
+          const noteAt = Math.min(startedAt + 3 * HOUR, now - 0.2 * HOUR)
+          if (noteAt > replyAt) {
+            touch(addMessage(id, 'note', agent.name, INTERNAL_NOTE[category], noteAt))
+            const followUpAt = Math.min(noteAt + 5 * HOUR, now - 0.1 * HOUR)
+            if (i % 2 === 0 && followUpAt > noteAt) touch(addMessage(id, 'customer', customer.name, FOLLOW_UP, followUpAt))
+          }
+        }
       }
+
       if (resolvedAt) {
-        updatedAt = resolvedAt
+        touch(addMessage(id, 'reply', agent.name, RESOLUTION[category], resolvedAt - 0.1 * HOUR))
         addActivity({ type: 'ticket_resolved', ticketId: id, actor: agent.name, message: `resolved ${id}`, createdAt: iso(resolvedAt) })
+        touch(resolvedAt)
+        if (csat !== null && csat >= 4) touch(addMessage(id, 'customer', customer.name, THANKS[i % THANKS.length], Math.min(resolvedAt + 0.6 * HOUR, now)))
       }
       if (closedAt) {
-        updatedAt = closedAt
+        touch(closedAt)
         addActivity({ type: 'ticket_closed', ticketId: id, actor: agent.name, message: `closed ${id}`, createdAt: iso(closedAt) })
       }
     }
@@ -180,5 +218,33 @@ export function createSeedData(now: number = Date.now()): AppData {
   activities.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   tickets.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
-  return { tickets, customers, agents, activities }
+  return { tickets, customers, agents, activities, messages }
 }
+
+const FIRST_RESPONSE: Record<TicketCategory, (name: string) => string> = {
+  Technical: (n) => `Hi ${n}, thanks for the detailed report. I've reproduced the behaviour on our side and I'm working on it now — I'll update you here as soon as I know more.`,
+  Billing: (n) => `Hi ${n}, thanks for flagging this. I'm reviewing the billing records for your account and will confirm the next steps shortly.`,
+  Account: (n) => `Hi ${n}, thanks for getting in touch. I'm verifying the account details now and will help you get this sorted.`,
+  'Feature Request': (n) => `Hi ${n}, thank you for the suggestion. I've shared it with our product team and will let you know what they say.`,
+  General: (n) => `Hi ${n}, thanks for your question. I'm checking with the relevant team and will come back to you with a complete answer.`,
+}
+
+const INTERNAL_NOTE: Record<TicketCategory, string> = {
+  Technical: 'Reproduced on staging. Escalated to engineering with logs and steps attached — waiting for a fix estimate.',
+  Billing: 'Payment gateway logs checked. Waiting for finance approval before processing the change.',
+  Account: 'Identity verified against the account owner on file. Safe to proceed with the change.',
+  'Feature Request': 'Product team says this is on the roadmap but not committed for this quarter.',
+  General: 'Checked with the compliance team; drafting a response with the relevant documentation.',
+}
+
+const RESOLUTION: Record<TicketCategory, string> = {
+  Technical: "Good news — a fix has been deployed and I've confirmed it on your account. Could you check on your side and let us know if anything still looks wrong?",
+  Billing: 'This has now been corrected. The updated invoice is available under Billing → Invoices, and any difference will be credited within 5–7 business days.',
+  Account: 'All done — the change has been applied to your account. You may need to sign out and back in for it to take effect.',
+  'Feature Request': "Thanks again for the suggestion. It's logged with our product team and we'll let you know when it ships. Marking this ticket as resolved for now.",
+  General: 'I hope that answers your question. Feel free to reply here if you need anything else.',
+}
+
+const FOLLOW_UP = "Thanks for the update — is there an estimate for when this will be fixed? It's affecting our team daily."
+
+const THANKS = ['That worked — thank you for the quick help!', 'Confirmed on our side. Thanks a lot.', 'Perfect, everything looks good now. Appreciate it.']

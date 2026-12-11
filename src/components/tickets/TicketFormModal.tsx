@@ -1,17 +1,20 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { CATEGORIES, CHANNELS, PRIORITIES, PRIORITY_META } from '../../lib/constants'
 import { useAppStore } from '../../store/useAppStore'
-import type { NewTicketInput, Ticket, TicketCategory, TicketChannel, TicketPriority } from '../../types'
+import type { Ticket, TicketCategory, TicketChannel, TicketFormInput, TicketPriority } from '../../types'
 import { Button } from '../ui/Button'
+import { inputClass } from '../ui/formStyles'
 import { Modal } from '../ui/Modal'
 
-interface CreateTicketModalProps {
+interface TicketFormModalProps {
   open: boolean
   onClose: () => void
-  onCreated?: (ticket: Ticket) => void
+  /** Edit this ticket; omit to create a new one */
+  ticket?: Ticket
+  onSaved?: (ticket: Ticket, mode: 'created' | 'updated' | 'unchanged') => void
 }
 
-const EMPTY: NewTicketInput = {
+const EMPTY: TicketFormInput = {
   subject: '',
   description: '',
   customerId: '',
@@ -23,7 +26,7 @@ const EMPTY: NewTicketInput = {
 
 type Errors = Partial<Record<'subject' | 'customerId' | 'description', string>>
 
-function validate(form: NewTicketInput): Errors {
+function validate(form: TicketFormInput): Errors {
   const errors: Errors = {}
   if (form.subject.trim().length < 5) errors.subject = 'Enter a subject of at least 5 characters.'
   if (!form.customerId) errors.customerId = 'Select the customer who raised this ticket.'
@@ -31,10 +34,7 @@ function validate(form: NewTicketInput): Errors {
   return errors
 }
 
-const inputClass =
-  'mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-400 focus:outline-none focus:ring-3 focus:ring-blue-100 aria-[invalid=true]:border-red-300'
-
-function Field({ label, error, htmlFor, children, optional }: { label: string; error?: string; htmlFor: string; children: React.ReactNode; optional?: boolean }) {
+function Field({ label, error, htmlFor, children, optional }: { label: string; error?: string; htmlFor: string; children: ReactNode; optional?: boolean }) {
   return (
     <div>
       <label htmlFor={htmlFor} className="text-sm font-medium text-slate-700">
@@ -46,23 +46,26 @@ function Field({ label, error, htmlFor, children, optional }: { label: string; e
   )
 }
 
-export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModalProps) {
-  const { data, createTicket } = useAppStore()
-  const [form, setForm] = useState<NewTicketInput>(EMPTY)
+/** The dialog body mounts only while open, so each opening starts from fresh values. */
+export function TicketFormModal(props: TicketFormModalProps) {
+  return props.open ? <TicketFormDialog {...props} /> : null
+}
+
+function toFormInput(ticket: Ticket): TicketFormInput {
+  const { subject, description, customerId, assigneeId, priority, category, channel } = ticket
+  return { subject, description, customerId, assigneeId, priority, category, channel }
+}
+
+function TicketFormDialog({ onClose, ticket, onSaved }: TicketFormModalProps) {
+  const { data, createTicket, updateTicket } = useAppStore()
+  const [form, setForm] = useState<TicketFormInput>(() => (ticket ? toFormInput(ticket) : EMPTY))
   const [errors, setErrors] = useState<Errors>({})
   const [submitted, setSubmitted] = useState(false)
 
-  const update = <K extends keyof NewTicketInput>(key: K, value: NewTicketInput[K]) => {
+  const update = <K extends keyof TicketFormInput>(key: K, value: TicketFormInput[K]) => {
     const next = { ...form, [key]: value }
     setForm(next)
     if (submitted) setErrors(validate(next))
-  }
-
-  const handleClose = () => {
-    setForm(EMPTY)
-    setErrors({})
-    setSubmitted(false)
-    onClose()
   }
 
   const handleSubmit = (e: FormEvent) => {
@@ -71,27 +74,40 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
     const found = validate(form)
     setErrors(found)
     if (Object.keys(found).length) return
-    const ticket = createTicket({ ...form, subject: form.subject.trim(), description: form.description.trim() })
-    onCreated?.(ticket)
-    handleClose()
+    const clean: TicketFormInput = { ...form, subject: form.subject.trim(), description: form.description.trim() }
+
+    if (ticket) {
+      const original = toFormInput(ticket)
+      const changes = Object.fromEntries((Object.keys(clean) as (keyof TicketFormInput)[]).filter((k) => clean[k] !== original[k]).map((k) => [k, clean[k]]))
+      const changed = Object.keys(changes).length > 0
+      if (changed) updateTicket(ticket.id, changes)
+      onSaved?.(ticket, changed ? 'updated' : 'unchanged')
+    } else {
+      onSaved?.(createTicket(clean), 'created')
+    }
+    onClose()
   }
 
   const customers = [...data.customers].sort((a, b) => a.name.localeCompare(b.name))
 
   return (
     <Modal
-      open={open}
-      onClose={handleClose}
-      title="Create ticket"
-      description="Log a new support request. It is saved to this browser's demo data."
+      open
+      onClose={onClose}
+      title={ticket ? `Edit ${ticket.id}` : 'Create ticket'}
+      description={
+        ticket ? 'Update the ticket details. Status is changed from the ticket page.' : "Log a new support request. It is saved to this browser's demo data."
+      }
       footer={
         <>
-          <Button onClick={handleClose}>Cancel</Button>
-          <Button variant="primary" type="submit" form="create-ticket-form">Create ticket</Button>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="primary" type="submit" form="ticket-form">
+            {ticket ? 'Save changes' : 'Create ticket'}
+          </Button>
         </>
       }
     >
-      <form id="create-ticket-form" onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form id="ticket-form" onSubmit={handleSubmit} noValidate className="space-y-4">
         <Field label="Subject" htmlFor="ticket-subject" error={errors.subject}>
           <input
             id="ticket-subject"
@@ -117,7 +133,9 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
             >
               <option value="">Select customer…</option>
               {customers.map((c) => (
-                <option key={c.id} value={c.id}>{c.name} — {c.company}</option>
+                <option key={c.id} value={c.id}>
+                  {c.name} — {c.company}
+                </option>
               ))}
             </select>
           </Field>
@@ -125,7 +143,9 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
             <select id="ticket-assignee" className={inputClass} value={form.assigneeId ?? ''} onChange={(e) => update('assigneeId', e.target.value || null)}>
               <option value="">Unassigned</option>
               {data.agents.map((a) => (
-                <option key={a.id} value={a.id}>{a.name} · {a.team}</option>
+                <option key={a.id} value={a.id}>
+                  {a.name} · {a.team}
+                </option>
               ))}
             </select>
           </Field>
@@ -135,7 +155,9 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
           <Field label="Priority" htmlFor="ticket-priority">
             <select id="ticket-priority" className={inputClass} value={form.priority} onChange={(e) => update('priority', e.target.value as TicketPriority)}>
               {PRIORITIES.map((p) => (
-                <option key={p} value={p}>{PRIORITY_META[p].label}</option>
+                <option key={p} value={p}>
+                  {PRIORITY_META[p].label}
+                </option>
               ))}
             </select>
           </Field>
@@ -149,7 +171,9 @@ export function CreateTicketModal({ open, onClose, onCreated }: CreateTicketModa
           <Field label="Channel" htmlFor="ticket-channel">
             <select id="ticket-channel" className={inputClass} value={form.channel} onChange={(e) => update('channel', e.target.value as TicketChannel)}>
               {CHANNELS.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
               ))}
             </select>
           </Field>

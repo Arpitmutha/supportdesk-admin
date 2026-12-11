@@ -11,7 +11,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Overview', path: '/', icon: LayoutDashboard, description: 'Support performance at a glance', available: true },
-  { label: 'Tickets', path: '/tickets', icon: Ticket, description: 'Browse, filter, assign and update support tickets', available: false },
+  { label: 'Tickets', path: '/tickets', icon: Ticket, description: 'Search, filter, assign and resolve support tickets', available: true },
   { label: 'Customers', path: '/customers', icon: Users, description: 'Customer directory with ticket history and plans', available: false },
   { label: 'Support Agents', path: '/agents', icon: Headset, description: 'Agent roster, availability, capacity and performance', available: false },
   { label: 'Analytics', path: '/analytics', icon: ChartColumn, description: 'Trends, SLA performance and satisfaction reports', available: false },

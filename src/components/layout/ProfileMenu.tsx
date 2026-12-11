@@ -1,14 +1,17 @@
 import { ChevronDown, RotateCcw, UserCog } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ADMIN } from '../../lib/constants'
 import { useAppStore } from '../../store/useAppStore'
 import { Avatar } from '../ui/Avatar'
-
-const ADMIN = { name: 'Demo Admin', email: 'admin@supportdesk.example', role: 'Workspace administrator' }
+import { ConfirmDialog } from '../ui/ConfirmDialog'
 
 export function ProfileMenu() {
   const { resetDemoData } = useAppStore()
   const [open, setOpen] = useState(false)
+  const [confirmReset, setConfirmReset] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const navigate = useNavigate()
 
   useEffect(() => {
     if (!open) return
@@ -23,10 +26,9 @@ export function ProfileMenu() {
   }, [open])
 
   const handleReset = () => {
-    if (window.confirm('Reset all demo data? Tickets you created will be removed and the sample data restored.')) {
-      resetDemoData()
-      setOpen(false)
-    }
+    resetDemoData()
+    setConfirmReset(false)
+    navigate('/')
   }
 
   return (
@@ -62,11 +64,27 @@ export function ProfileMenu() {
             <UserCog className="size-4" /> Account settings
             <span className="ml-auto rounded bg-slate-100 px-1.5 py-px text-[10px] font-medium text-slate-500">Soon</span>
           </button>
-          <button role="menuitem" onClick={handleReset} className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">
+          <button
+            role="menuitem"
+            onClick={() => {
+              setOpen(false)
+              setConfirmReset(true)
+            }}
+            className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
+          >
             <RotateCcw className="size-4 text-slate-400" /> Reset demo data
           </button>
         </div>
       )}
+      <ConfirmDialog
+        open={confirmReset}
+        tone="danger"
+        title="Reset demo data?"
+        message="All tickets, replies, notes and activity will be replaced with the original sample data. Changes you made in this browser will be lost."
+        confirmLabel="Reset data"
+        onConfirm={handleReset}
+        onCancel={() => setConfirmReset(false)}
+      />
     </div>
   )
 }

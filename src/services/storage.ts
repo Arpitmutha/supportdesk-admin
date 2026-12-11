@@ -2,23 +2,30 @@ import type { AppData } from '../types'
 
 /**
  * localStorage persistence for the demo. All data lives in the browser only.
- * The key is versioned so that a change to the data shape can discard stale data.
+ * The key is versioned so that an incompatible change to the data shape can discard stale data;
+ * additive changes are migrated in `normalize` instead.
  */
 const STORAGE_KEY = 'supportdesk:data:v1'
 
-function isAppData(value: unknown): value is AppData {
-  if (!value || typeof value !== 'object') return false
+const REQUIRED = ['tickets', 'customers', 'agents', 'activities'] as const
+
+/** Validates stored data and fills in collections added after it was saved. */
+function normalize(value: unknown): AppData | null {
+  if (!value || typeof value !== 'object') return null
   const v = value as Record<string, unknown>
-  return ['tickets', 'customers', 'agents', 'activities'].every((k) => Array.isArray(v[k]))
+  if (!REQUIRED.every((k) => Array.isArray(v[k]))) return null
+  return {
+    ...(v as unknown as AppData),
+    // Phase 2 added conversation messages; Phase 1 data simply starts with none.
+    messages: Array.isArray(v.messages) ? (v.messages as AppData['messages']) : [],
+  }
 }
 
 export const storage = {
   load(): AppData | null {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
-      if (!raw) return null
-      const parsed: unknown = JSON.parse(raw)
-      return isAppData(parsed) ? parsed : null
+      return raw ? normalize(JSON.parse(raw)) : null
     } catch {
       return null
     }
