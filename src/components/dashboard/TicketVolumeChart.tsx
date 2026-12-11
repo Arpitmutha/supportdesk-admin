@@ -55,18 +55,18 @@ export function TicketVolumeChart({ tickets }: { tickets: Ticket[] }) {
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
-            <CartesianGrid stroke="#eef0f3" vertical={false} />
+            <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
             <XAxis
               dataKey="label"
               tickLine={false}
-              axisLine={{ stroke: '#d4d7dd' }}
-              tick={{ fill: '#64748b', fontSize: 11 }}
+              axisLine={{ stroke: 'var(--chart-axis)' }}
+              tick={{ fill: 'var(--chart-ink)', fontSize: 11 }}
               interval="preserveStartEnd"
               minTickGap={16}
             />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: '#64748b', fontSize: 11 }} width={44} />
+            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: 'var(--chart-ink)', fontSize: 11 }} width={44} />
             <Tooltip
-              cursor={{ stroke: '#cbd5e1', strokeWidth: 1 }}
+              cursor={{ stroke: 'var(--chart-cursor)', strokeWidth: 1 }}
               content={({ active, payload }) => {
                 const p = payload?.[0]?.payload as VolumePoint | undefined
                 if (!active || !p) return null
@@ -93,7 +93,7 @@ export function TicketVolumeChart({ tickets }: { tickets: Ticket[] }) {
                 stroke={s.color}
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }}
+                activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--color-white)' }}
                 isAnimationActive={false}
               />
             ))}

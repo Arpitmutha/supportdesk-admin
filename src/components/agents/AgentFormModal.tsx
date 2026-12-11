@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { AVAILABILITIES, AVAILABILITY_META, CAPACITY_RANGE, DEPARTMENTS } from '../../lib/constants'
+import { AVAILABILITIES, AVAILABILITY_META, CAPACITY_RANGE } from '../../lib/constants'
 import { cleanAgentInput, validateAgent, type AgentErrors } from '../../lib/validation'
 import { useAppStore } from '../../store/useAppStore'
 import type { Agent, AgentAvailability, AgentInput } from '../../types'
@@ -16,7 +16,7 @@ interface AgentFormModalProps {
   onSaved?: (agent: Agent, mode: 'created' | 'updated' | 'unchanged') => void
 }
 
-const EMPTY: AgentInput = { name: '', email: '', team: DEPARTMENTS[0], availability: 'online', capacity: 8 }
+const EMPTY: AgentInput = { name: '', email: '', team: '', availability: 'online', capacity: 8 }
 
 export function AgentFormModal(props: AgentFormModalProps) {
   return props.open ? <AgentFormDialog {...props} /> : null
@@ -24,7 +24,7 @@ export function AgentFormModal(props: AgentFormModalProps) {
 
 function AgentFormDialog({ onClose, agent, onSaved }: AgentFormModalProps) {
   const { data, createAgent, updateAgent } = useAppStore()
-  const [form, setForm] = useState<AgentInput>(() => (agent ? { name: agent.name, email: agent.email, team: agent.team, availability: agent.availability, capacity: agent.capacity } : EMPTY))
+  const [form, setForm] = useState<AgentInput>(() => (agent ? { name: agent.name, email: agent.email, team: agent.team, availability: agent.availability, capacity: agent.capacity } : { ...EMPTY, team: data.departments[0] ?? '' }))
   // Keep the raw text so a half-typed number is not forced to 0.
   const [capacityText, setCapacityText] = useState(String(form.capacity))
   const [errors, setErrors] = useState<AgentErrors>({})
@@ -55,7 +55,7 @@ function AgentFormDialog({ onClose, agent, onSaved }: AgentFormModalProps) {
   }
 
   // Legacy department values from older saved data stay selectable.
-  const departments = agent && !(DEPARTMENTS as readonly string[]).includes(agent.team) ? [...DEPARTMENTS, agent.team] : DEPARTMENTS
+  const departments = agent && !data.departments.includes(agent.team) ? [...data.departments, agent.team] : data.departments
 
   return (
     <Modal
@@ -82,8 +82,14 @@ function AgentFormDialog({ onClose, agent, onSaved }: AgentFormModalProps) {
           </FormField>
         </div>
 
-        <FormField label="Department" htmlFor="agent-department" error={errors.team}>
+        <FormField
+          label="Department"
+          htmlFor="agent-department"
+          error={errors.team}
+          hint={departments.length === 0 ? 'No departments exist yet — add one under Settings → Departments.' : 'Departments are managed in Settings.'}
+        >
           <select id="agent-department" className={inputClass} value={form.team} onChange={(e) => update('team', e.target.value)} {...errorProps('agent-department', errors.team)}>
+            {departments.length === 0 && <option value="">No departments</option>}
             {departments.map((d) => (
               <option key={d}>{d}</option>
             ))}

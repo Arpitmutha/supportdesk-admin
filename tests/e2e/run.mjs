@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 import { findBrowser, freePort, start, stop, waitForHttp } from './lib/processes.mjs'
 import { connect } from './lib/session.mjs'
 
-const SPECS = ['tickets', 'customers', 'agents', 'integration', 'responsive']
+const SPECS = ['tickets', 'customers', 'agents', 'integration', 'analytics', 'settings', 'responsive']
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const args = process.argv.slice(2)

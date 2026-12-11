@@ -1,6 +1,7 @@
 import { Menu, Plus } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { GlobalSearch } from './GlobalSearch'
+import { NotificationBell } from './NotificationBell'
 import { ProfileMenu } from './ProfileMenu'
 
 interface TopbarProps {
@@ -20,6 +21,7 @@ export function Topbar({ onOpenMobileNav, onCreateTicket }: TopbarProps) {
           <Plus className="size-4" />
           <span className="hidden sm:inline">New ticket</span>
         </Button>
+        <NotificationBell />
         <span className="hidden h-6 w-px bg-slate-200 sm:block" aria-hidden />
         <ProfileMenu />
       </div>

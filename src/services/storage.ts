@@ -1,3 +1,4 @@
+import { DEPARTMENTS } from '../lib/constants'
 import type { AppData } from '../types'
 
 /**
@@ -5,7 +6,7 @@ import type { AppData } from '../types'
  * The key is versioned so that an incompatible change to the data shape can discard stale data;
  * additive changes are migrated in `normalize` instead.
  */
-const STORAGE_KEY = 'supportdesk:data:v1'
+export const STORAGE_KEY = 'supportdesk:data:v1'
 
 const REQUIRED = ['tickets', 'customers', 'agents', 'activities'] as const
 
@@ -21,6 +22,10 @@ function normalize(value: unknown): AppData | null {
     customers: data.customers.map((c) => ({ ...c, phone: c.phone ?? null, jobTitle: c.jobTitle ?? null, location: c.location ?? null })),
     // Phase 2 added conversation messages; Phase 1 data simply starts with none.
     messages: Array.isArray(v.messages) ? (v.messages as AppData['messages']) : [],
+    // Phase 4 stores departments; earlier data used the fixed list plus any team an agent already had.
+    departments: Array.isArray(v.departments)
+      ? (v.departments as string[])
+      : [...new Set([...DEPARTMENTS, ...data.agents.map((a) => a.team)])],
   }
 }
 
@@ -45,25 +50,6 @@ export const storage = {
   clear(): void {
     try {
       localStorage.removeItem(STORAGE_KEY)
-    } catch {
-      // ignore
-    }
-  },
-}
-
-/** Small helper for UI preferences (e.g. sidebar collapsed state). */
-export const preferences = {
-  get<T>(key: string, fallback: T): T {
-    try {
-      const raw = localStorage.getItem(`supportdesk:pref:${key}`)
-      return raw === null ? fallback : (JSON.parse(raw) as T)
-    } catch {
-      return fallback
-    }
-  },
-  set<T>(key: string, value: T): void {
-    try {
-      localStorage.setItem(`supportdesk:pref:${key}`, JSON.stringify(value))
     } catch {
       // ignore
     }

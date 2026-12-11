@@ -1,13 +1,14 @@
 import { ChevronDown, RotateCcw, UserCog } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ADMIN } from '../../lib/constants'
 import { useAppStore } from '../../store/useAppStore'
+import { usePreferences } from '../../store/usePreferences'
 import { Avatar } from '../ui/Avatar'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 
 export function ProfileMenu() {
   const { resetDemoData } = useAppStore()
+  const { profile } = usePreferences().prefs
   const [open, setOpen] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -40,10 +41,10 @@ export function ProfileMenu() {
         aria-expanded={open}
         aria-label="Open profile menu"
       >
-        <Avatar name={ADMIN.name} />
+        <Avatar name={profile.name} label={profile.initials} />
         <span className="hidden whitespace-nowrap text-left leading-tight xl:block">
-          <span className="block text-sm font-medium text-slate-800">{ADMIN.name}</span>
-          <span className="block text-[11px] text-slate-500">Administrator</span>
+          <span className="block max-w-40 truncate text-sm font-medium text-slate-800">{profile.name}</span>
+          <span className="block max-w-40 truncate text-[11px] text-slate-500">{profile.jobTitle || 'Administrator'}</span>
         </span>
         <ChevronDown className="hidden size-4 text-slate-400 xl:block" />
       </button>
@@ -51,18 +52,19 @@ export function ProfileMenu() {
       {open && (
         <div role="menu" className="absolute right-0 top-12 z-40 w-64 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg">
           <div className="border-b border-slate-100 px-4 pb-3 pt-2">
-            <p className="text-sm font-medium text-slate-900">{ADMIN.name}</p>
-            <p className="text-xs text-slate-500">{ADMIN.email}</p>
-            <p className="mt-1.5 text-[11px] text-slate-400">{ADMIN.role} · no sign-in in this demo</p>
+            <p className="truncate text-sm font-medium text-slate-900">{profile.name}</p>
+            <p className="truncate text-xs text-slate-500">{profile.email}</p>
+            <p className="mt-1.5 text-[11px] text-slate-400">Local demo profile · no sign-in</p>
           </div>
           <button
             role="menuitem"
-            disabled
-            className="flex w-full cursor-not-allowed items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-400"
-            title="Available in a later phase"
+            onClick={() => {
+              setOpen(false)
+              navigate('/settings?section=profile')
+            }}
+            className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
           >
-            <UserCog className="size-4" /> Account settings
-            <span className="ml-auto rounded bg-slate-100 px-1.5 py-px text-[10px] font-medium text-slate-500">Soon</span>
+            <UserCog className="size-4 text-slate-400" /> Account settings
           </button>
           <button
             role="menuitem"

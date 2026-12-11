@@ -1,10 +1,10 @@
 import type { AgentAvailability, CustomerPlan, TicketCategory, TicketChannel, TicketPriority, TicketStatus } from '../types'
 
 export const STATUS_META: Record<TicketStatus, { label: string; color: string; badge: string; dot: string }> = {
-  open: { label: 'Open', color: '#257de0', badge: 'bg-blue-50 text-blue-700 ring-blue-600/15', dot: 'bg-[#257de0]' },
-  in_progress: { label: 'In Progress', color: '#f47230', badge: 'bg-orange-50 text-orange-700 ring-orange-600/15', dot: 'bg-[#f47230]' },
-  resolved: { label: 'Resolved', color: '#00b894', badge: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15', dot: 'bg-[#00b894]' },
-  closed: { label: 'Closed', color: '#a3a3a3', badge: 'bg-slate-100 text-slate-600 ring-slate-500/15', dot: 'bg-[#a3a3a3]' },
+  open: { label: 'Open', color: 'var(--color-series-1)', badge: 'bg-blue-50 text-blue-700 ring-blue-600/15', dot: 'bg-series-1' },
+  in_progress: { label: 'In Progress', color: 'var(--color-series-2)', badge: 'bg-orange-50 text-orange-700 ring-orange-600/15', dot: 'bg-series-2' },
+  resolved: { label: 'Resolved', color: 'var(--color-series-3)', badge: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15', dot: 'bg-series-3' },
+  closed: { label: 'Closed', color: 'var(--color-series-neutral)', badge: 'bg-slate-100 text-slate-600 ring-slate-500/15', dot: 'bg-series-neutral' },
 }
 
 export const STATUS_ORDER: TicketStatus[] = ['open', 'in_progress', 'resolved', 'closed']
@@ -31,8 +31,11 @@ export const AVAILABILITY_META: Record<AgentAvailability, { label: string; dot: 
   offline: { label: 'Offline', dot: 'bg-slate-300' },
 }
 
-/** The signed-in persona for this demo (there is no authentication). */
+/** Default local admin profile (there is no authentication); editable in Settings. */
 export const ADMIN = { name: 'Demo Admin', email: 'admin@supportdesk.example', role: 'Workspace administrator' }
+
+export const APP_VERSION = '1.0.0'
+export const DEPARTMENT_NAME_MAX = 40
 
 export const PLANS: CustomerPlan[] = ['Starter', 'Growth', 'Enterprise']
 
@@ -43,6 +46,7 @@ export const PLAN_META: Record<CustomerPlan, { badge: string }> = {
 }
 
 /** Support departments an agent can belong to (stored in `Agent.team`). */
+/** Departments in fresh demo data; afterwards they are managed in Settings and stored with the data. */
 export const DEPARTMENTS = ['Tier 1 · General', 'Tier 2 · Technical', 'Billing & Accounts', 'Escalations'] as const
 
 export const AVAILABILITIES: AgentAvailability[] = ['online', 'away', 'offline']

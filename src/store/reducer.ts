@@ -13,6 +13,9 @@ export type AppAction =
   | { type: 'agent/create'; id: string; input: AgentInput }
   | { type: 'agent/update'; id: string; changes: Partial<AgentInput> }
   | { type: 'agent/delete'; id: string }
+  | { type: 'department/add'; name: string }
+  | { type: 'department/rename'; from: string; to: string }
+  | { type: 'department/delete'; name: string }
   | { type: 'data/replace'; data: AppData }
 
 type NewActivity = Omit<Activity, 'id' | 'actor' | 'createdAt' | 'ticketId'>
@@ -36,6 +39,7 @@ export function nextAgentId(agents: Agent[]): string {
 /** Tickets that still point at a customer or agent — these block deletion. */
 export const ticketsForCustomer = (state: AppData, id: string) => state.tickets.filter((t) => t.customerId === id)
 export const ticketsForAgent = (state: AppData, id: string) => state.tickets.filter((t) => t.assigneeId === id)
+export const agentsInDepartment = (state: AppData, name: string) => state.agents.filter((a) => a.team === name)
 
 /** Prepends activities for one ticket, newest first, with sequential ids. */
 function withActivities(state: AppData, ticketId: string, actor: string, now: string, entries: NewActivity[]): Activity[] {
@@ -213,6 +217,21 @@ export function appReducer(state: AppData, action: AppAction): AppData {
     case 'agent/delete':
       if (ticketsForAgent(state, action.id).length) return state
       return { ...state, agents: state.agents.filter((a) => a.id !== action.id) }
+
+    case 'department/add':
+      return { ...state, departments: [...state.departments, action.name] }
+
+    case 'department/rename':
+      // Agents store the department by name, so renaming carries them along.
+      return {
+        ...state,
+        departments: state.departments.map((d) => (d === action.from ? action.to : d)),
+        agents: state.agents.map((a) => (a.team === action.from ? { ...a, team: action.to } : a)),
+      }
+
+    case 'department/delete':
+      if (agentsInDepartment(state, action.name).length) return state
+      return { ...state, departments: state.departments.filter((d) => d !== action.name) }
 
     case 'data/replace':
       return action.data

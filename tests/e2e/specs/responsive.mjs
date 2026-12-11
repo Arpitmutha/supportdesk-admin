@@ -9,6 +9,9 @@ const PAGES = [
   ['customer-detail', '/customers/CUS-001'],
   ['agents', '/agents'],
   ['agent-detail', '/agents/AGT-01'],
+  ['analytics', '/analytics?range=all'],
+  ['settings', '/settings'],
+  ['settings-data', '/settings?section=data'],
 ]
 
 export default async function responsive(t) {
@@ -53,6 +56,15 @@ export default async function responsive(t) {
       })()`)
       check('Mobile agent profile: availability & capacity shown before ticket tables', order)
 
+      await go('/settings?section=data')
+      check('Mobile settings: section picker shows the current section', await evaluate(`__t.visible(document.querySelector('#settings-section')) && document.querySelector('#settings-section').value === 'data'`))
+      await evaluate(`__t.set('#settings-section', 'about')`)
+      await waitFor(`location.search.includes('section=about')`, 'section change')
+      check('Mobile settings: picking a section navigates', true)
+      await go('/analytics')
+      const buttons = await evaluate(`[...document.querySelectorAll('[aria-label="Date range"] button')].every(b => { const r = b.getBoundingClientRect(); return r.right <= window.innerWidth && r.width > 0 })`)
+      check('Mobile analytics: every date range button is visible', buttons)
+
       await go('/customers')
       await evaluate(`__t.click('Add customer', 'main button')`)
       await waitFor(`!!document.querySelector('#customer-form')`, 'form')
@@ -60,6 +72,21 @@ export default async function responsive(t) {
       check('Mobile: customer form dialog fits the screen', dialog.left >= 0 && dialog.right <= dialog.width, JSON.stringify(dialog))
       await t.screenshot('mobile-customer-form')
       await evaluate(`__t.click('Cancel', '[role=dialog] button')`)
+    })
+
+    await step('Dark theme', async () => {
+      await t.viewport(DESKTOP)
+      await evaluate(`(localStorage.setItem('supportdesk:settings:v1', JSON.stringify({ theme: 'dark' })), true)`)
+      for (const [name, path] of [['overview', '/'], ['analytics', '/analytics?range=all'], ['tickets', '/tickets'], ['settings', '/settings?section=appearance']]) {
+        await go(path)
+        check(`Dark ${name}: dark theme applied`, await evaluate(`document.documentElement.classList.contains('dark')`))
+        await t.screenshot(`dark-desktop-${name}`)
+      }
+      await t.viewport(MOBILE, true)
+      await go('/analytics?range=all')
+      check('Dark mobile analytics: no horizontal overflow', (await evaluate(overflow)) <= 0)
+      await t.screenshot('dark-mobile-analytics')
+      await evaluate(`(localStorage.removeItem('supportdesk:settings:v1'), true)`)
     })
   } finally {
     await t.viewport(DESKTOP)

@@ -42,7 +42,7 @@ export function Modal({ open, title, description, onClose, children, footer, siz
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-(--backdrop)" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}
         className={`relative flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-xl sm:rounded-xl ${size === 'sm' ? 'sm:max-w-md' : 'sm:max-w-lg'}`}

@@ -30,7 +30,7 @@ import {
   type WorkloadFilter,
 } from '../lib/agents'
 import { toggleSort } from '../lib/collection'
-import { AVAILABILITIES, AVAILABILITY_META, DEPARTMENTS } from '../lib/constants'
+import { AVAILABILITIES, AVAILABILITY_META } from '../lib/constants'
 import { agentWorkload, unassignedActive } from '../lib/metrics'
 import { useAppStore } from '../store/useAppStore'
 
@@ -50,7 +50,7 @@ export function AgentsPage() {
   const sortProps = { sort: query.sort, dir: query.dir, onSort: (key: AgentSortKey) => setQuery(toggleSort(query, key, AGENT_SORTS)) }
   const linkState = { listSearch: search }
   // Departments in use that are not in the standard list (older saved data) stay filterable.
-  const departments = [...new Set([...DEPARTMENTS, ...data.agents.map((a) => a.team)])]
+  const departments = [...new Set([...data.departments, ...data.agents.map((a) => a.team)])]
 
   return (
     <>

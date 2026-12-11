@@ -11,6 +11,7 @@ import type {
   TicketMessage,
   TicketStatus,
 } from '../types'
+import { DEPARTMENTS } from '../lib/constants'
 
 /**
  * Fictional sample data for the demo prototype.
@@ -222,7 +223,7 @@ export function createSeedData(now: number = Date.now()): AppData {
   activities.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   tickets.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
-  return { tickets, customers, agents, activities, messages }
+  return { tickets, customers, agents, activities, messages, departments: [...DEPARTMENTS] }
 }
 
 const FIRST_RESPONSE: Record<TicketCategory, (name: string) => string> = {

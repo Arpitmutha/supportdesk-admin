@@ -21,7 +21,7 @@ export function StatusDistribution({ tickets }: { tickets: Ticket[] }) {
               outerRadius="100%"
               paddingAngle={2}
               cornerRadius={3}
-              stroke="#fff"
+              stroke="var(--color-white)"
               strokeWidth={2}
               startAngle={90}
               endAngle={-270}

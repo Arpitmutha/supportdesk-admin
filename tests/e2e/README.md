@@ -43,8 +43,10 @@ normal browser data.
 | `tickets`     | Phase 1–2 regression: dashboard links, ticket search, filters, sorting, pagination, CSV export, create/edit validation, assign, status, replies, notes, resolve/reopen, delete, persistence, reset |
 | `customers`   | Directory metrics, search (name, email, ID, company), filters, sorting, CSV export, create/edit validation, duplicate emails, profile, tickets from a profile, deletion rules                     |
 | `agents`      | Directory metrics and filters, create/edit validation, availability and capacity updates, assigning and reassigning tickets, reassign-then-delete flow, deletion rules                                   |
+| `analytics`   | All six KPIs, status/category/priority/CSAT distributions and agent figures recalculated independently; 7/30/90-day, all-time and custom ranges; category and agent filters; tooltips; CSV matches the screen and neutralises formulas; empty periods and an empty dataset |
+| `settings`    | Profile validation, save, discard and persistence; light/dark/system themes (OS preference emulated) on pages, charts, dialogs and forms; sidebar preference; notification preferences and the in-app bell; department add/rename/delete rules; JSON backup, restore and five kinds of invalid file; demo reset; migration of older saved data |
 | `integration` | Global search to customers and agents, profile links from tickets and the dashboard, new records in ticket forms, dashboard updates, persistence after refresh                                       |
-| `responsive`  | No horizontal overflow at 1440×900 and 375×812 (device emulation), mobile card layouts, dialog fit, plus desktop and mobile screenshots                                                               |
+| `responsive`  | No horizontal overflow at 1440×900 and 375×812 (device emulation) on every page including Analytics and Settings, mobile layouts, dialog fit, dark-theme pages, plus desktop, mobile and dark screenshots |
 
 ## Layout
 

@@ -15,7 +15,7 @@ export default async function customers(t) {
     const item = (name) => labels.find((l) => l.startsWith(name)) ?? ''
     check('Sidebar: Customers has no "Soon" badge', item('Customers') && !item('Customers').includes('Soon'), item('Customers'))
     check('Sidebar: Support Agents has no "Soon" badge', item('Support Agents') && !item('Support Agents').includes('Soon'), item('Support Agents'))
-    check('Sidebar: Analytics and Settings still marked "Soon"', item('Analytics').includes('Soon') && item('Settings').includes('Soon'))
+    check('Sidebar: no module is marked "Soon"', new Set(labels).size === 6 && labels.every((l) => !l.includes('Soon')), labels.join('|'))
   })
 
   await step('Directory', async () => {

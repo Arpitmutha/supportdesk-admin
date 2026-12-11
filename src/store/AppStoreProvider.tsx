@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import { createSeedData } from '../data/seed'
-import { ADMIN } from '../lib/constants'
 import { storage } from '../services/storage'
-import type { Agent, AgentInput, Customer, CustomerInput, Ticket, TicketChanges, TicketFormInput } from '../types'
+import type { Agent, AgentInput, AppData, Customer, CustomerInput, Ticket, TicketChanges, TicketFormInput } from '../types'
 import { AppStoreContext, type AppStore } from './context'
-import { appReducer, nextAgentId, nextCustomerId, nextTicketId, ticketsForAgent, ticketsForCustomer } from './reducer'
+import { agentsInDepartment, appReducer, nextAgentId, nextCustomerId, nextTicketId, ticketsForAgent, ticketsForCustomer } from './reducer'
+import { usePreferences } from './usePreferences'
 
 function loadInitialData() {
   const stored = storage.load()
@@ -18,6 +18,8 @@ const now = () => new Date().toISOString()
 
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [data, dispatch] = useReducer(appReducer, undefined, loadInitialData)
+  // Activities and replies are attributed to the local admin profile's current name.
+  const actor = usePreferences().prefs.profile.name
 
   // Persist every change.
   useEffect(() => {
@@ -27,29 +29,30 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const createTicket = useCallback(
     (input: TicketFormInput): Ticket => {
       const id = nextTicketId(data.tickets)
-      const action = { type: 'ticket/create' as const, id, input, actor: ADMIN.name, now: now() }
+      const action = { type: 'ticket/create' as const, id, input, actor, now: now() }
       dispatch(action)
       // Same pure reducer, so the returned ticket matches what the store holds.
       return appReducer(data, action).tickets[0]
     },
-    [data],
+    [data, actor],
   )
 
-  const updateTicket = useCallback((id: string, changes: TicketChanges) => {
-    dispatch({ type: 'ticket/update', id, changes, actor: ADMIN.name, now: now() })
-  }, [])
+  const updateTicket = useCallback(
+    (id: string, changes: TicketChanges) => dispatch({ type: 'ticket/update', id, changes, actor, now: now() }),
+    [actor],
+  )
 
-  const deleteTicket = useCallback((id: string) => {
-    dispatch({ type: 'ticket/delete', id, actor: ADMIN.name, now: now() })
-  }, [])
+  const deleteTicket = useCallback((id: string) => dispatch({ type: 'ticket/delete', id, actor, now: now() }), [actor])
 
-  const addMessage = useCallback((ticketId: string, kind: 'reply' | 'note', body: string) => {
-    dispatch({ type: 'message/add', ticketId, kind, body, actor: ADMIN.name, now: now() })
-  }, [])
+  const addMessage = useCallback(
+    (ticketId: string, kind: 'reply' | 'note', body: string) => dispatch({ type: 'message/add', ticketId, kind, body, actor, now: now() }),
+    [actor],
+  )
 
-  const assignTickets = useCallback((ids: string[], assigneeId: string | null) => {
-    dispatch({ type: 'tickets/assign', ids, assigneeId, actor: ADMIN.name, now: now() })
-  }, [])
+  const assignTickets = useCallback(
+    (ids: string[], assigneeId: string | null) => dispatch({ type: 'tickets/assign', ids, assigneeId, actor, now: now() }),
+    [actor],
+  )
 
   const createCustomer = useCallback(
     (input: CustomerInput): Customer => {
@@ -95,6 +98,18 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     [data],
   )
 
+  const addDepartment = useCallback((name: string) => dispatch({ type: 'department/add', name }), [])
+  const renameDepartment = useCallback((from: string, to: string) => dispatch({ type: 'department/rename', from, to }), [])
+  const deleteDepartment = useCallback(
+    (name: string) => {
+      if (agentsInDepartment(data, name).length) return false
+      dispatch({ type: 'department/delete', name })
+      return true
+    },
+    [data],
+  )
+  const replaceData = useCallback((next: AppData) => dispatch({ type: 'data/replace', data: next }), [])
+
   const resetDemoData = useCallback(() => {
     storage.clear()
     dispatch({ type: 'data/replace', data: createSeedData() })
@@ -114,9 +129,16 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       createAgent,
       updateAgent,
       deleteAgent,
+      addDepartment,
+      renameDepartment,
+      deleteDepartment,
+      replaceData,
       resetDemoData,
     }),
-    [data, createTicket, updateTicket, deleteTicket, assignTickets, addMessage, createCustomer, updateCustomer, deleteCustomer, createAgent, updateAgent, deleteAgent, resetDemoData],
+    [
+      data, createTicket, updateTicket, deleteTicket, assignTickets, addMessage, createCustomer, updateCustomer, deleteCustomer,
+      createAgent, updateAgent, deleteAgent, addDepartment, renameDepartment, deleteDepartment, replaceData, resetDemoData,
+    ],
   )
 
   return <AppStoreContext.Provider value={value}>{children}</AppStoreContext.Provider>

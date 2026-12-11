@@ -144,6 +144,15 @@ export async function connect(debugPort, baseUrl, { downloadDir, artifactsDir })
       writeFileSync(file, Buffer.from(data, 'base64'))
       return file
     },
+    /** Puts a file from disk into an <input type=file>, as if the user had picked it. */
+    async setFile(selector, filePath) {
+      const { root } = await send('DOM.getDocument', { depth: 0 })
+      const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector })
+      if (!nodeId) throw new Error('no element ' + selector)
+      await send('DOM.setFileInputFiles', { nodeId, files: [filePath] })
+    },
+    /** Emulates the OS colour-scheme preference ("dark", "light" or "" to clear). */
+    colorScheme: (value) => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] }),
     close: () => ws.close(),
   }
 

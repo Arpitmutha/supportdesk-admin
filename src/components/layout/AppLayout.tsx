@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { preferences } from '../../services/storage'
 import { useAppStore } from '../../store/useAppStore'
+import { usePreferences } from '../../store/usePreferences'
 import { TicketFormModal } from '../tickets/TicketFormModal'
 import { Toast, type ToastMessage } from '../ui/Toast'
 import type { LayoutContext } from './layoutContext'
@@ -10,14 +10,13 @@ import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 
 export function AppLayout() {
-  const [collapsed, setCollapsed] = useState(() => preferences.get('sidebarCollapsed', false))
+  const { prefs, setSidebarCollapsed } = usePreferences()
+  const collapsed = prefs.sidebarCollapsed
   const [mobileOpen, setMobileOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
   const [toast, setToast] = useState<ToastMessage | null>(null)
   const { pathname } = useLocation()
   const { data } = useAppStore()
-
-  useEffect(() => preferences.set('sidebarCollapsed', collapsed), [collapsed])
 
   useEffect(() => {
     const item = findNavItem(pathname)
@@ -39,7 +38,7 @@ export function AppLayout() {
     <div className="min-h-screen">
       <Sidebar
         collapsed={collapsed}
-        onToggleCollapsed={() => setCollapsed((c) => !c)}
+        onToggleCollapsed={() => setSidebarCollapsed(!collapsed)}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />

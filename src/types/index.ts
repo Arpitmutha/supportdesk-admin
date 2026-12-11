@@ -100,6 +100,8 @@ export interface AppData {
   agents: Agent[]
   activities: Activity[]
   messages: TicketMessage[]
+  /** Department names agents can belong to (Agent.team holds one of these) */
+  departments: string[]
 }
 
 /** Fields an admin can set when creating or editing a ticket */

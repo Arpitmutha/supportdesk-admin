@@ -1,13 +1,13 @@
 import { Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
-import { NAV_ITEMS } from './components/layout/navigation'
 import { AgentDetailPage } from './pages/AgentDetailPage'
+import { AnalyticsPage } from './pages/AnalyticsPage'
 import { AgentsPage } from './pages/AgentsPage'
 import { CustomerDetailPage } from './pages/CustomerDetailPage'
 import { CustomersPage } from './pages/CustomersPage'
-import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { OverviewPage } from './pages/OverviewPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { TicketDetailPage } from './pages/TicketDetailPage'
 import { TicketsPage } from './pages/TicketsPage'
 
@@ -22,9 +22,8 @@ export default function App() {
         <Route path="customers/:customerId" element={<CustomerDetailPage />} />
         <Route path="agents" element={<AgentsPage />} />
         <Route path="agents/:agentId" element={<AgentDetailPage />} />
-        {NAV_ITEMS.filter((item) => !item.available).map((item) => (
-          <Route key={item.path} path={item.path.slice(1)} element={<ModulePlaceholderPage />} />
-        ))}
+        <Route path="analytics" element={<AnalyticsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

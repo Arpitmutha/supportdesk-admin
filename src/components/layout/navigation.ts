@@ -5,17 +5,15 @@ export interface NavItem {
   path: string
   icon: LucideIcon
   description: string
-  /** Modules not yet built in the current phase */
-  available: boolean
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Overview', path: '/', icon: LayoutDashboard, description: 'Support performance at a glance', available: true },
-  { label: 'Tickets', path: '/tickets', icon: Ticket, description: 'Search, filter, assign and resolve support tickets', available: true },
-  { label: 'Customers', path: '/customers', icon: Users, description: 'Customer directory with ticket history and plans', available: true },
-  { label: 'Support Agents', path: '/agents', icon: Headset, description: 'Agent roster, availability, capacity and performance', available: true },
-  { label: 'Analytics', path: '/analytics', icon: ChartColumn, description: 'Trends, SLA performance and satisfaction reports', available: false },
-  { label: 'Settings', path: '/settings', icon: Settings, description: 'Workspace preferences, categories and demo data', available: false },
+  { label: 'Overview', path: '/', icon: LayoutDashboard, description: 'Support performance at a glance' },
+  { label: 'Tickets', path: '/tickets', icon: Ticket, description: 'Search, filter, assign and resolve support tickets' },
+  { label: 'Customers', path: '/customers', icon: Users, description: 'Customer directory with ticket history and plans' },
+  { label: 'Support Agents', path: '/agents', icon: Headset, description: 'Agent roster, availability, capacity and performance' },
+  { label: 'Analytics', path: '/analytics', icon: ChartColumn, description: 'Ticket trends, agent performance, satisfaction and backlog ageing' },
+  { label: 'Settings', path: '/settings', icon: Settings, description: 'Profile, appearance, notifications, departments and data' },
 ]
 
 export function findNavItem(pathname: string): NavItem | undefined {

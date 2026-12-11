@@ -1,6 +1,6 @@
 import type { AgentAvailability } from '../types'
 import { matchesText, paramReader, serializeParams, type SortDir } from './collection'
-import { AVAILABILITIES, DEPARTMENTS } from './constants'
+import { AVAILABILITIES } from './constants'
 import type { AgentWorkload } from './metrics'
 
 export type AgentSortKey = 'name' | 'active' | 'resolved' | 'workload'
@@ -28,7 +28,8 @@ export function parseAgentQuery(params: URLSearchParams): AgentQuery {
   const read = paramReader(params)
   return {
     q: read.text('q'),
-    department: read.pick('department', ['all', ...DEPARTMENTS], 'all'),
+    // Departments are user-managed; an unknown name simply matches no agents.
+    department: read.text('department') || 'all',
     availability: read.pick('availability', ['all', ...AVAILABILITIES], 'all'),
     workload: read.pick('workload', ['all', 'available', 'capacity'], 'all'),
     sort: read.pick('sort', AGENT_SORTS.map((s) => s.key), DEFAULT_AGENT_QUERY.sort),

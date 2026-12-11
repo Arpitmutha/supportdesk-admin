@@ -18,13 +18,13 @@ function toneFor(name: string) {
 
 const SIZES = { xs: 'size-6 text-[10px]', sm: 'size-8 text-xs', md: 'size-9 text-sm' }
 
-export function Avatar({ name, size = 'sm', className = '' }: { name: string; size?: keyof typeof SIZES; className?: string }) {
+export function Avatar({ name, label, size = 'sm', className = '' }: { name: string; label?: string; size?: keyof typeof SIZES; className?: string }) {
   return (
     <span
       className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${SIZES[size]} ${toneFor(name)} ${className}`}
       aria-hidden
     >
-      {initials(name)}
+      {label?.trim() ? label.trim().toUpperCase() : initials(name)}
     </span>
   )
 }

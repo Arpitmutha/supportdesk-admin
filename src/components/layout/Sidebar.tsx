@@ -12,7 +12,7 @@ interface SidebarProps {
 function Brand({ collapsed }: { collapsed: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-on-accent shadow-sm">
         <LifeBuoy className="size-[18px]" strokeWidth={2.2} />
       </span>
       {!collapsed && (
@@ -29,13 +29,13 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
   return (
     <nav aria-label="Main navigation" className="flex flex-col gap-0.5">
       {!collapsed && <p className="px-3 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-wider text-slate-400">Workspace</p>}
-      {NAV_ITEMS.map(({ label, path, icon: Icon, available }) => (
+      {NAV_ITEMS.map(({ label, path, icon: Icon }) => (
         <NavLink
           key={path}
           to={path}
           end={path === '/'}
           onClick={onNavigate}
-          title={collapsed ? `${label}${available ? '' : ' (coming in Phase 2)'}` : undefined}
+          title={collapsed ? label : undefined}
           className={({ isActive }) =>
             `group flex h-9 items-center gap-3 rounded-lg text-sm font-medium transition-colors ${collapsed ? 'justify-center' : 'px-3'} ${
               isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -46,10 +46,7 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
             <>
               <Icon className={`size-[18px] shrink-0 ${isActive ? 'text-blue-600' : 'text-slate-400 group-hover:text-slate-600'}`} />
               {!collapsed && (
-                <>
-                  <span className="flex-1 truncate">{label}</span>
-                  {!available && <span className="rounded bg-slate-100 px-1.5 py-px text-[10px] font-medium text-slate-500">Soon</span>}
-                </>
+<span className="flex-1 truncate">{label}</span>
               )}
             </>
           )}
@@ -108,7 +105,7 @@ export function Sidebar({ collapsed, onToggleCollapsed, mobileOpen, onCloseMobil
       {/* Mobile drawer */}
       <div className={`fixed inset-0 z-40 lg:hidden ${mobileOpen ? '' : 'pointer-events-none'}`} aria-hidden={!mobileOpen}>
         <div
-          className={`absolute inset-0 bg-slate-900/40 transition-opacity ${mobileOpen ? 'opacity-100' : 'opacity-0'}`}
+          className={`absolute inset-0 bg-(--backdrop) transition-opacity ${mobileOpen ? 'opacity-100' : 'opacity-0'}`}
           onClick={onCloseMobile}
         />
         <aside
